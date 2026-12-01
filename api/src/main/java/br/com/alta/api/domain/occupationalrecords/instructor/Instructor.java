@@ -1,4 +1,4 @@
-package br.com.alta.api.domain.instructor;
+package br.com.alta.api.domain.occupationalrecords.instructor;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
