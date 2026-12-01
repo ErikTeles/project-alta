@@ -12,7 +12,7 @@ public class OpenApiConfig {
     public OpenAPI openAPI() {
         return new OpenAPI()
                 .info(new Info().title("Project ALTA API")
-                        .description("Análise Logística de Treinamento e Apitidão")
+                        .description("Análise Logística de Treinamento e Aptidão")
                         .version("v0.0.1"))
                 .externalDocs(new ExternalDocumentation()
                         .description("Project ALTA Documentation")
