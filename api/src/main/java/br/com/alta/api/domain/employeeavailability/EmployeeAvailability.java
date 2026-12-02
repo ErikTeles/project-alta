@@ -1,5 +1,6 @@
 package br.com.alta.api.domain.employeeavailability;
 
+import br.com.alta.api.domain.employee.Employee;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -20,8 +21,13 @@ public class EmployeeAvailability {
     @Column(name = "id")
     private UUID id;
 
-    @Column(name = "employee_id")
-    private Long employeeId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "employee_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_employee_availability_employee")
+    )
+    private Employee employee;
 
     @Column(name = "day_of_week")
     private String dayOfWeek;

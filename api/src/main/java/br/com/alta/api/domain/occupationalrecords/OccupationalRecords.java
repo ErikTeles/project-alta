@@ -1,5 +1,6 @@
 package br.com.alta.api.domain.occupationalrecords;
 
+import br.com.alta.api.domain.user.User;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -34,9 +35,19 @@ public class OccupationalRecords {
     @Column(name = "expiration_date")
     private LocalDate expirationDate;
 
-    @Column(name = "user_id")
-    private UUID userId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "user_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_occupational_records_user")
+    )
+    private User user;
 
-    @Column(name = "record_type_id")
-    private Long recordTypeId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "record_type_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_occupational_records_record_type")
+    )
+    private RecordType recordType;
 }

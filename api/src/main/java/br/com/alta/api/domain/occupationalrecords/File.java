@@ -28,6 +28,11 @@ public class File {
     @Column(name = "content_type")
     private String contentType;
 
-    @Column(name = "occupational_records_id")
-    private Long occupationalRecordsId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "occupational_records_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_file_occupational_records")
+    )
+    private OccupationalRecords occupationalRecords;
 }

@@ -1,5 +1,6 @@
-package br.com.alta.api.domain.trainingsession;
+package br.com.alta.api.domain.training;
 
+import br.com.alta.api.domain.instructor.Instructor;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -20,6 +21,22 @@ public class TrainingSession {
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id")
     private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "training_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_training_session_training")
+    )
+    private Training training;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "instructor_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_training_session_instructor")
+    )
+    private Instructor instructor;
 
     @Column(name = "date")
     private LocalDate date;

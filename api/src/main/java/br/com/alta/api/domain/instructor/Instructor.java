@@ -1,5 +1,6 @@
-package br.com.alta.api.domain.occupationalrecords.instructor;
+package br.com.alta.api.domain.instructor;
 
+import br.com.alta.api.domain.user.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,8 +20,14 @@ public class Instructor {
     @Column(name = "id")
     private UUID id;
 
-    @Column(name = "user_id")
-    private UUID userId;
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "user_id",
+            nullable = false,
+            unique = true,
+            foreignKey = @ForeignKey(name = "fk_instructor_user")
+    )
+    private User user;
 
     @Column(name = "specialization")
     private String specialization;

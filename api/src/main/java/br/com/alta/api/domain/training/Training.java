@@ -1,5 +1,6 @@
 package br.com.alta.api.domain.training;
 
+import br.com.alta.api.domain.occupationalrecords.RecordType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -36,7 +37,12 @@ public class Training {
     @Column(name = "active")
     private Boolean active;
 
-    @Column(name = "record_type_id")
-    private Long record_type_id;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "record_type_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_training_record_type")
+            )
+            private RecordType recordType;
 
 }
