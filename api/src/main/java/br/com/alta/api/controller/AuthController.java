@@ -2,6 +2,8 @@ package br.com.alta.api.controller;
 
 import br.com.alta.api.domain.auth.AuthService;
 import br.com.alta.api.domain.auth.LoginRequestDTO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +20,7 @@ import java.time.Duration;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+    @Tag(name = "Autenticação", description = "Operações de autenticação")
 public class AuthController {
     private static final String AUTH_COOKIE = "access_token";
 
@@ -27,6 +30,10 @@ public class AuthController {
     private boolean cookieSecure;
 
     @PostMapping("/login")
+    @Operation(
+            summary = "Realizar login",
+            description = "Autentica o usuário e define o cookie HTTP-only access_token."
+    )
     public ResponseEntity<Void> login(@RequestBody @Valid LoginRequestDTO dto) {
         String token = authService.login(dto);
 

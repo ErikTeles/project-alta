@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.br.CPF;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDate;
@@ -19,7 +20,10 @@ import java.util.UUID;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "users")
+@Table(name = "users", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_user_cpf", columnNames = "cpf"),
+        @UniqueConstraint(name = "uk_user_email", columnNames = "email")
+})
 public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -32,7 +36,7 @@ public class User implements UserDetails {
 
     @Email
     @NotBlank
-    @Column(name = "email", nullable = false, unique = true)
+    @Column(name = "email", nullable = false)
     private String email;
 
     @NotBlank
@@ -44,14 +48,12 @@ public class User implements UserDetails {
     @CPF
     @NotBlank
     @Size(min = 11, max = 11)
-    @Column(name = "cpf", length = 11, nullable = false, unique = true)
+    @Column(name = "cpf", length = 11, nullable = false)
     private String cpf;
 
-    @NotNull
     @Column(name = "birth_date")
     private LocalDate birthDte;
 
-    @NotBlank
     @Size(min = 11, max = 11)
     @Column(name = "phone_number", length = 11)
     private String phoneNumber;
@@ -61,14 +63,32 @@ public class User implements UserDetails {
     @Column(name = "role")
     private Role role;
 
+    public User(
+            String name,
+            String email,
+            String password,
+            String cpf,
+            LocalDate birthDte,
+            String phoneNumber,
+            Role role
+    ) {
+        this.name = name;
+        this.email = email;
+        this.password = password;
+        this.cpf = cpf;
+        this.birthDte = birthDte;
+        this.phoneNumber = phoneNumber;
+        this.role = role;
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
     @Override
     public String getUsername() {
-        return "";
+        return this.email;
     }
 
     @Override

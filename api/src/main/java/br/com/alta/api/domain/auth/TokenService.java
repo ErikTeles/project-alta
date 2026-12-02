@@ -3,10 +3,13 @@ package br.com.alta.api.domain.auth;
 import br.com.alta.api.domain.user.User;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.interfaces.DecodedJWT;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Service
 public class TokenService {
@@ -28,6 +31,21 @@ public class TokenService {
                 .withExpiresAt(generateExpirationInstant(rememberMe))
                 .withClaim("role", user.getRole().name())
                 .sign(algorithm);
+    }
+
+    public UUID validateToken(String token) {
+        DecodedJWT decodedJWT = JWT.require(Algorithm.HMAC256(secret))
+                .withIssuer("alta-api")
+                .build()
+                .verify(token);
+
+        String subject = decodedJWT.getSubject();
+
+        if (subject == null) {
+            throw new JWTVerificationException("Token sem subject.");
+        }
+
+        return UUID.fromString(subject);
     }
 
     public long getExpiration(boolean rememberMe) {

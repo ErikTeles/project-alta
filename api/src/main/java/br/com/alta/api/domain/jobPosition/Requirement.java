@@ -1,4 +1,4 @@
-package br.com.alta.api.domain.requirement;
+package br.com.alta.api.domain.jobPosition;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -6,13 +6,14 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-
 @Table(name = "requirements")
 public class Requirement {
 
@@ -28,7 +29,6 @@ public class Requirement {
     @Column(name = "description", length = 2000)
     private String description;
 
-    @NotBlank
-    @Column(name = "type", nullable = false)
-    private String type;
+    @OneToMany(mappedBy = "requirement")
+    private Set<JobPositionRequirement> jobPositions = new HashSet<>();
 }

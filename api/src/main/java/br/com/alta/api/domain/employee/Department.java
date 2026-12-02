@@ -1,4 +1,4 @@
-package br.com.alta.api.domain.department;
+package br.com.alta.api.domain.employee;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -6,7 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import java.util.UUID;
-
 
 @Entity
 @Getter

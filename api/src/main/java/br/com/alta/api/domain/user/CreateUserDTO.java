@@ -6,9 +6,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.br.CPF;
 
-import java.util.Date;
+import java.time.LocalDate;
 
-public record RegisterRequestDTO(
+public record CreateUserDTO(
         @NotBlank(message = "O nome é obrigatório.")
         String name,
 
@@ -24,10 +24,8 @@ public record RegisterRequestDTO(
         @CPF(message = "O CPF deve ser válido.")
         String cpf,
 
-        @NotNull(message = "A data de nascimento é obrigatória.")
-        Date birthDte,
+        LocalDate birthDate,
 
-        @NotBlank(message = "O telefone é obrigatório.")
         @Size(min = 11, max = 11, message = "O telefone deve ter 11 caracteres.")
         String phoneNumber,
 
