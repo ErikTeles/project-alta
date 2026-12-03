@@ -1,7 +1,10 @@
 package br.com.alta.api.domain.training;
 
+import br.com.alta.api.domain.occupationalrecords.RecordType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,7 +15,7 @@ import java.util.UUID;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "training")
+@Table(name = "trainings")
 public class Training {
 
     @Id
@@ -24,19 +27,28 @@ public class Training {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(name = "description")
+    @Column(name = "description", length = 2000)
     private String description;
 
-    @Column(name = "workload")
+    @NotNull
+    @Positive
+    @Column(name = "workload", nullable = false)
     private Integer workload;
 
     @Column(name = "validity_period")
     private Integer validityPeriod;
 
-    @Column(name = "active")
+    @NotNull
+    @Column(name = "active", nullable = false)
     private Boolean active;
 
-    @Column(name = "record_type_id")
-    private Long record_type_id;
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "record_type_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_training_record_type")
+    )
+    private RecordType recordType;
 
 }

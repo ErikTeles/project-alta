@@ -1,6 +1,7 @@
 package br.com.alta.api.domain.occupationalrecords;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,6 +29,12 @@ public class File {
     @Column(name = "content_type")
     private String contentType;
 
-    @Column(name = "occupational_records_id")
-    private Long occupationalRecordsId;
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "occupational_record_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_file_occupational_record")
+    )
+    private OccupationalRecord occupationalRecord;
 }

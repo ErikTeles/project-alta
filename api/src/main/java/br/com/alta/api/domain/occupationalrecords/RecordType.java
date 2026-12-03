@@ -12,7 +12,7 @@ import java.util.UUID;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "record_type")
+@Table(name = "record_types")
 public class RecordType {
 
     @Id
