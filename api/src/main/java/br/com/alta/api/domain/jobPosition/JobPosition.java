@@ -30,4 +30,14 @@ public class JobPosition {
 
     @OneToMany(mappedBy = "jobPosition", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<JobPositionRequirement> requirements = new HashSet<>();
+
+    public JobPosition(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
+
+    public void update(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
 }
