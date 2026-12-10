@@ -26,4 +26,8 @@ public class Department {
     @Column(name = "active", nullable = false)
     private boolean active;
 
+    public void update(String name) {
+        this.name = name;
+    }
+
 }
