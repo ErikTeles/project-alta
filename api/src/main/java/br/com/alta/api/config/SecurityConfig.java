@@ -4,9 +4,9 @@ import br.com.alta.api.domain.user.UserRepository;
 import br.com.alta.api.infra.security.JwtAuthenticationEntryPoint;
 import br.com.alta.api.infra.security.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -22,22 +22,13 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
-    @Value("${spring.h2.console.enabled:false}")
-    private boolean h2ConsoleEnabled;
-
     @Bean
+    @Profile("!dev")
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http.authorizeHttpRequests(authorize -> {
                     authorize.requestMatchers(
-                            "/auth/login",
-                            "/docs/**",
-                            "/swagger-ui/**",
-                            "/v3/api-docs/**"
+                            "/auth/login"
                     ).permitAll();
-
-                    if (h2ConsoleEnabled) {
-                        authorize.requestMatchers("/h2/**").permitAll();
-                    }
 
                     authorize.anyRequest().authenticated();
                 })
@@ -47,9 +38,20 @@ public class SecurityConfig {
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .csrf(csrf -> csrf.disable());
 
-        if (h2ConsoleEnabled) {
-            http.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
-        }
+        return http.build();
+    }
+
+    @Bean
+    @Profile("dev")
+    public SecurityFilterChain devSecurityFilterChain(HttpSecurity http) {
+        http.authorizeHttpRequests(authorize -> {
+                    authorize.anyRequest().permitAll();
+                })
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(csrf -> csrf.disable());
+
+        http.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
 
         return http.build();
     }
