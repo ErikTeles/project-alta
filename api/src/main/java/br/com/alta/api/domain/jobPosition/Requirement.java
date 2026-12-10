@@ -31,4 +31,9 @@ public class Requirement {
 
     @OneToMany(mappedBy = "requirement")
     private Set<JobPositionRequirement> jobPositions = new HashSet<>();
+
+    public Requirement(String name, String description) {
+    this.name = name;
+    this.description = description;
+    }
 }

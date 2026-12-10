@@ -87,7 +87,7 @@ public class UserService {
                 user.getName(),
                 user.getEmail(),
                 user.getCpf(),
-                user.getBirthDte(),
+                user.getBirthDate(),
                 user.getPhoneNumber(),
                 user.getRole());
     }
