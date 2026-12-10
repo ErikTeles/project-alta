@@ -13,6 +13,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class DepartmentService {
     private final DepartmentRepository departmentRepository;
+    private final EmployeeRepository employeeRepository;
 
     @Transactional(readOnly = true)
     public DepartmentResponseDTO findById(UUID id) {
@@ -50,4 +51,29 @@ public class DepartmentService {
                 department.isActive()
         );
     }
+
+    @Transactional
+    public DepartmentResponseDTO update(UUID id, DepartmentRequestDTO dto) {
+        Department department = findEntityById(id);
+
+        if (departmentRepository.existsByNameIgnoreCaseAndIdNot(dto.name(), id)) {
+            throw new ConstraintException("Departamento já cadastrado.");
+        }
+
+        department.update(dto.name());
+        Department saved = departmentRepository.save(department);
+        return toResponseDTO(saved);
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        Department department = findEntityById(id);
+
+        if (employeeRepository.existsByDepartmentId(id)) {
+            throw new ConstraintException("Não é possível excluir um departamento associado a funcionários.");
+        }
+
+        departmentRepository.delete(department);
+    }
+
 }
