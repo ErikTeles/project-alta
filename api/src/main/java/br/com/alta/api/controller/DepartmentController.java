@@ -44,4 +44,17 @@ public class DepartmentController {
 
         return ResponseEntity.created(location).body(created);
     }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Atualizar departamento", description = "Atualiza os dados de um departamento pelo identificador.")
+    public ResponseEntity<DepartmentResponseDTO> update(@PathVariable UUID id, @RequestBody @Valid DepartmentRequestDTO dto) {
+        return ResponseEntity.ok(departmentService.update(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Excluir departamento", description = "Exclui um departamento que não esteja associado a funcionários.")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        departmentService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }
