@@ -40,8 +40,14 @@ public class RequirementService {
 
     @Transactional
     public void delete(UUID id) {
-        requirementRepository.delete(getOrThrow(id));
+      Requirement requirement = getOrThrow(id);
+
+    if (requirementRepository.isLinkedToJobPosition(id)) {
+        throw new IllegalStateException("O requisito está associado a um ou mais cargos e não pode ser excluído.");
     }
+
+    requirementRepository.delete(requirement);
+}
 
     private Requirement getOrThrow(UUID id) {
         return requirementRepository.findById(id)
