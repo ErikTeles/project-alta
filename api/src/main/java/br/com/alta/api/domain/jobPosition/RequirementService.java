@@ -39,6 +39,18 @@ public class RequirementService {
     }
 
     @Transactional
+    public RequirementResponseDTO update(UUID id, CreateRequirementDTO dto) {
+    Requirement requirement = getOrThrow(id);
+
+    if (requirementRepository.existsByNameIgnoreCaseAndIdNot(dto.name(), id)) {
+        throw new IllegalArgumentException("Já existe um requisito com esse nome.");
+    }
+
+    requirement.update(dto.name(), dto.description());
+    return toResponseDTO(requirement);
+    }
+
+    @Transactional
     public void delete(UUID id) {
       Requirement requirement = getOrThrow(id);
 

@@ -54,6 +54,18 @@ public class RequirementController {
         return ResponseEntity.created(location).body(requirementCreated);
     }
 
+    @PutMapping("/{id}")
+    @Operation(
+        summary = "Atualizar requisito",
+        description = "Atualiza o nome e a descrição do requisito pelo identificador."
+    )
+    public ResponseEntity<RequirementResponseDTO> update(
+        @PathVariable UUID id,
+        @RequestBody @Valid UpdateRequirementDTO dto
+    ) {
+    return ResponseEntity.ok(requirementService.update(id, dto));
+    }
+
     @DeleteMapping("/{id}")
     @Operation(
             summary = "Excluir requisito",
