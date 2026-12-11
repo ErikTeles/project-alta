@@ -14,6 +14,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Entity
@@ -79,6 +80,14 @@ public class User implements UserDetails {
         this.birthDate = birthDate;
         this.phoneNumber = phoneNumber;
         this.role = role;
+    }
+
+    @PrePersist
+    @PreUpdate
+    private void onBeforeSave() {
+        if (this.email != null) {
+            this.email = this.email.toLowerCase(Locale.ROOT);
+        }
     }
 
     @Override

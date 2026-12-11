@@ -22,6 +22,7 @@ public record CreateUserDTO(
 
         @NotBlank(message = "O CPF é obrigatório.")
         @CPF(message = "O CPF deve ser válido.")
+        @Size(min = 11, max = 11, message = "O CPF deve conter 11 caracteres.")
         String cpf,
 
         LocalDate birthDate,

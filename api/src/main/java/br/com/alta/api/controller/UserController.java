@@ -1,8 +1,6 @@
 package br.com.alta.api.controller;
 
-import br.com.alta.api.domain.user.CreateUserDTO;
-import br.com.alta.api.domain.user.UserResponseDTO;
-import br.com.alta.api.domain.user.UserService;
+import br.com.alta.api.domain.user.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -20,6 +18,7 @@ import java.util.UUID;
 @Tag(name = "Usuários", description = "Operações de gerenciamento de usuários")
 public class UserController {
     private final UserService userService;
+    private final UserMapper userMapper;
 
     @GetMapping("/{id}")
     @Operation(
@@ -27,7 +26,7 @@ public class UserController {
             description = "Retorna os dados do usuário pelo identificador."
     )
     public ResponseEntity<UserResponseDTO> findById(@PathVariable UUID id) {
-        return ResponseEntity.ok(userService.findById(id));
+        return ResponseEntity.ok(userMapper.toResponseDTO(userService.findById(id)));
     }
 
     @GetMapping("/me")
@@ -36,7 +35,7 @@ public class UserController {
             description = "Retorna os dados do usuário autenticado pelo token."
     )
     public ResponseEntity<UserResponseDTO> findAuthenticatedUser() {
-        return ResponseEntity.ok(userService.findAuthenticatedUser());
+        return ResponseEntity.ok(userMapper.toResponseDTO(userService.getAuthenticatedUser()));
     }
 
     @PostMapping
@@ -45,11 +44,11 @@ public class UserController {
             description = "Cadastra um novo usuário e retorna o recurso criado."
     )
     public ResponseEntity<UserResponseDTO> createUser(@RequestBody @Valid CreateUserDTO dto) {
-        UserResponseDTO userCreated = userService.createUser(dto);
+        User userCreated = userService.create(dto);
 
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(userCreated.id()).toUri();
+                .path("/{id}").buildAndExpand(userCreated.getId()).toUri();
 
-        return ResponseEntity.created(location).body(userCreated);
+        return ResponseEntity.created(location).body(userMapper.toResponseDTO(userCreated));
     }
 }
