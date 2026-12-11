@@ -1,8 +1,8 @@
-package br.com.alta.api.domain.employee;
+package br.com.alta.api.domain.department;
 
 import jakarta.validation.constraints.NotBlank;
 
-public record DepartmentRequestDTO(
+public record CreateDepartmentDTO(
         @NotBlank(message = "O nome é obrigatório.")
         String name
 ) {

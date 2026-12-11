@@ -14,6 +14,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Entity
@@ -52,7 +53,7 @@ public class User implements UserDetails {
     private String cpf;
 
     @Column(name = "birth_date")
-    private LocalDate birthDte;
+    private LocalDate birthDate;
 
     @Size(min = 11, max = 11)
     @Column(name = "phone_number", length = 11)
@@ -63,22 +64,12 @@ public class User implements UserDetails {
     @Column(name = "role")
     private Role role;
 
-    public User(
-            String name,
-            String email,
-            String password,
-            String cpf,
-            LocalDate birthDte,
-            String phoneNumber,
-            Role role
-    ) {
-        this.name = name;
-        this.email = email;
-        this.password = password;
-        this.cpf = cpf;
-        this.birthDte = birthDte;
-        this.phoneNumber = phoneNumber;
-        this.role = role;
+    @PrePersist
+    @PreUpdate
+    private void onBeforeSave() {
+        if (this.email != null) {
+            this.email = this.email.toLowerCase(Locale.ROOT);
+        }
     }
 
     @Override

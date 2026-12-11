@@ -1,14 +1,16 @@
-package br.com.alta.api.domain.employee;
+package br.com.alta.api.domain.department;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import java.util.UUID;
 
 @Entity
 @Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "departments")
@@ -25,9 +27,5 @@ public class Department {
 
     @Column(name = "active", nullable = false)
     private boolean active;
-
-    public void update(String name) {
-        this.name = name;
-    }
 
 }

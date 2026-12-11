@@ -1,8 +1,6 @@
 package br.com.alta.api.controller;
 
-import br.com.alta.api.domain.employee.DepartmentRequestDTO;
-import br.com.alta.api.domain.employee.DepartmentResponseDTO;
-import br.com.alta.api.domain.employee.DepartmentService;
+import br.com.alta.api.domain.department.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -21,34 +19,35 @@ import java.util.UUID;
 @Tag(name = "Departamentos", description = "Operações de gerenciamento de departamentos")
 public class DepartmentController {
     private final DepartmentService departmentService;
+    private final DepartmentMapper departmentMapper;
 
     @GetMapping
     @Operation(summary = "Listar departamentos", description = "Retorna a lista de departamentos.")
     public ResponseEntity<List<DepartmentResponseDTO>> findAll() {
-        return ResponseEntity.ok(departmentService.findAll());
+        return ResponseEntity.ok(departmentService.findAll().stream().map(departmentMapper::toResponseDTO).toList());
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Buscar departamento por ID", description = "Retorna os dados do departamento pelo identificador.")
     public ResponseEntity<DepartmentResponseDTO> findById(@PathVariable UUID id) {
-        return ResponseEntity.ok(departmentService.findById(id));
+        return ResponseEntity.ok(departmentMapper.toResponseDTO(departmentService.findById(id)));
     }
 
     @PostMapping
     @Operation(summary = "Criar departamento", description = "Cadastra um novo departamento e retorna o recurso criado.")
-    public ResponseEntity<DepartmentResponseDTO> create(@RequestBody @Valid DepartmentRequestDTO dto) {
-        DepartmentResponseDTO created = departmentService.create(dto);
+    public ResponseEntity<DepartmentResponseDTO> create(@RequestBody @Valid CreateDepartmentDTO dto) {
+        Department created = departmentService.create(dto);
 
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(created.id()).toUri();
+                .path("/{id}").buildAndExpand(created.getId()).toUri();
 
-        return ResponseEntity.created(location).body(created);
+        return ResponseEntity.created(location).body(departmentMapper.toResponseDTO(created));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Atualizar departamento", description = "Atualiza os dados de um departamento pelo identificador.")
-    public ResponseEntity<DepartmentResponseDTO> update(@PathVariable UUID id, @RequestBody @Valid DepartmentRequestDTO dto) {
-        return ResponseEntity.ok(departmentService.update(id, dto));
+    public ResponseEntity<DepartmentResponseDTO> update(@PathVariable UUID id, @RequestBody @Valid CreateDepartmentDTO dto) {
+        return ResponseEntity.ok(departmentMapper.toResponseDTO(departmentService.update(id, dto)));
     }
 
     @DeleteMapping("/{id}")
