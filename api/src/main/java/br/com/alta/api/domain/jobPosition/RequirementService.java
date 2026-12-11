@@ -39,7 +39,7 @@ public class RequirementService {
     }
 
     @Transactional
-    public RequirementResponseDTO update(UUID id, CreateRequirementDTO dto) {
+    public RequirementResponseDTO update(UUID id, UpdateRequirementDTO dto) {
     Requirement requirement = getOrThrow(id);
 
     if (requirementRepository.existsByNameIgnoreCaseAndIdNot(dto.name(), id)) {
