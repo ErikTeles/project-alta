@@ -39,6 +39,7 @@ public class AdminBootstrapConfig {
 
         try {
             User admin = new User(
+                    null,
                     properties.name().trim(),
                     email,
                     passwordEncoder.encode(properties.password()),

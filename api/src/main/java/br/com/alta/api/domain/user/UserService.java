@@ -20,20 +20,16 @@ import java.util.UUID;
 public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
 
     @Transactional(readOnly = true)
-    public UserResponseDTO findById(UUID id) {
-        return toResponseDTO(findEntityById(id));
-    }
-
-    @Transactional(readOnly = true)
-    public User findEntityById(UUID id) {
+    public User findById(UUID id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ObjectNotFoundException("Usuário com ID " + id + " não encontrado."));
     }
 
     @Transactional
-    public UserResponseDTO createUser(CreateUserDTO dto) {
+    public User create(CreateUserDTO dto) {
         if (userRepository.existsByEmail(dto.email())) {
             throw new ConstraintException("E-mail já cadastrado.");
         }
@@ -42,13 +38,9 @@ public class UserService {
             throw new ConstraintException("CPF já cadastrado.");
         }
 
-        String encodedPassword = passwordEncoder.encode(dto.password());
+        User user = userMapper.toEntity(dto, passwordEncoder.encode(dto.password()));
 
-        User user = new User(dto.name(), dto.email(), encodedPassword, dto.cpf(), dto.birthDate(), dto.phoneNumber(), dto.role());
-
-        User saved = userRepository.save(user);
-
-        return toResponseDTO(saved);
+        return userRepository.save(user);
     }
 
     @Transactional(readOnly = true)
@@ -74,21 +66,5 @@ public class UserService {
         }
 
         return user;
-    }
-
-    @Transactional(readOnly = true)
-    public UserResponseDTO findAuthenticatedUser() {
-        return toResponseDTO(getAuthenticatedUser());
-    }
-
-    private UserResponseDTO toResponseDTO(User user) {
-        return new UserResponseDTO(
-                user.getId(),
-                user.getName(),
-                user.getEmail(),
-                user.getCpf(),
-                user.getBirthDte(),
-                user.getPhoneNumber(),
-                user.getRole());
     }
 }
