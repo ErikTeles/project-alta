@@ -1,0 +1,33 @@
+<aside class="sidebar">
+  <div class="nav-group">
+    <span class="nav-title">Gestão</span>
+
+    <nav>
+      <ul class="links-list">
+        @for (item of managementItems; track item.link) {
+          <li>
+            <a class="link-pill" [routerLink]="item.link" routerLinkActive="active">{{
+              item.label
+            }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <div class="nav-group">
+    <span class="nav-title">Cadastros</span>
+
+    <nav>
+      <ul class="links-list">
+        @for (item of registrationItems; track item.link) {
+          <li>
+            <a class="link-pill" [routerLink]="item.link" routerLinkActive="active">{{
+              item.label
+            }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+</aside>
