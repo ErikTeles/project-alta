@@ -1,4 +1,4 @@
-package br.com.alta.api.domain.employee;
+package br.com.alta.api.domain.department;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

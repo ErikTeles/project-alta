@@ -64,24 +64,6 @@ public class User implements UserDetails {
     @Column(name = "role")
     private Role role;
 
-    public User(
-            String name,
-            String email,
-            String password,
-            String cpf,
-            LocalDate birthDate,
-            String phoneNumber,
-            Role role
-    ) {
-        this.name = name;
-        this.email = email;
-        this.password = password;
-        this.cpf = cpf;
-        this.birthDate = birthDate;
-        this.phoneNumber = phoneNumber;
-        this.role = role;
-    }
-
     @PrePersist
     @PreUpdate
     private void onBeforeSave() {

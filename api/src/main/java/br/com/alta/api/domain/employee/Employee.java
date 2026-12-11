@@ -1,5 +1,6 @@
 package br.com.alta.api.domain.employee;
 
+import br.com.alta.api.domain.department.Department;
 import br.com.alta.api.domain.jobPosition.JobPosition;
 import br.com.alta.api.domain.user.User;
 import jakarta.persistence.*;
