@@ -52,7 +52,7 @@ public class User implements UserDetails {
     private String cpf;
 
     @Column(name = "birth_date")
-    private LocalDate birthDte;
+    private LocalDate birthDate;
 
     @Size(min = 11, max = 11)
     @Column(name = "phone_number", length = 11)
@@ -68,7 +68,7 @@ public class User implements UserDetails {
             String email,
             String password,
             String cpf,
-            LocalDate birthDte,
+            LocalDate birthDate,
             String phoneNumber,
             Role role
     ) {
@@ -76,7 +76,7 @@ public class User implements UserDetails {
         this.email = email;
         this.password = password;
         this.cpf = cpf;
-        this.birthDte = birthDte;
+        this.birthDate = birthDate;
         this.phoneNumber = phoneNumber;
         this.role = role;
     }

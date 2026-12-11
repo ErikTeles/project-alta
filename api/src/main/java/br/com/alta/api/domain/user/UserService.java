@@ -20,10 +20,11 @@ import java.util.UUID;
 public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
 
     @Transactional(readOnly = true)
     public UserResponseDTO findById(UUID id) {
-        return toResponseDTO(findEntityById(id));
+        return userMapper.toResponseDTO(findEntityById(id));
     }
 
     @Transactional(readOnly = true)
@@ -48,7 +49,7 @@ public class UserService {
 
         User saved = userRepository.save(user);
 
-        return toResponseDTO(saved);
+        return userMapper.toResponseDTO(saved);
     }
 
     @Transactional(readOnly = true)
@@ -78,17 +79,6 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public UserResponseDTO findAuthenticatedUser() {
-        return toResponseDTO(getAuthenticatedUser());
-    }
-
-    private UserResponseDTO toResponseDTO(User user) {
-        return new UserResponseDTO(
-                user.getId(),
-                user.getName(),
-                user.getEmail(),
-                user.getCpf(),
-                user.getBirthDte(),
-                user.getPhoneNumber(),
-                user.getRole());
+        return userMapper.toResponseDTO(getAuthenticatedUser());
     }
 }
