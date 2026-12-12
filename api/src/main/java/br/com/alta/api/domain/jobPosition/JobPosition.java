@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -12,6 +13,7 @@ import java.util.UUID;
 
 @Entity
 @Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "job_positions")
@@ -30,14 +32,4 @@ public class JobPosition {
 
     @OneToMany(mappedBy = "jobPosition", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<JobPositionRequirement> requirements = new HashSet<>();
-
-    public JobPosition(String name, String description) {
-        this.name = name;
-        this.description = description;
-    }
-
-    public void update(String name, String description) {
-        this.name = name;
-        this.description = description;
-    }
 }

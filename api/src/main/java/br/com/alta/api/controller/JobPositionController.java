@@ -1,6 +1,8 @@
 package br.com.alta.api.controller;
 
 import br.com.alta.api.domain.jobPosition.CreateJobPositionDTO;
+import br.com.alta.api.domain.jobPosition.JobPosition;
+import br.com.alta.api.domain.jobPosition.JobPositionMapper;
 import br.com.alta.api.domain.jobPosition.JobPositionResponseDTO;
 import br.com.alta.api.domain.jobPosition.JobPositionService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,6 +24,7 @@ import java.util.UUID;
 @Tag(name = "Cargos", description = "Operações de gerenciamento de cargos")
 public class JobPositionController {
     private final JobPositionService jobPositionService;
+    private final JobPositionMapper jobPositionMapper;
 
     @GetMapping
     @Operation(
@@ -29,7 +32,7 @@ public class JobPositionController {
             description = "Retorna todos os cargos cadastrados."
     )
     public ResponseEntity<List<JobPositionResponseDTO>> findAll() {
-        return ResponseEntity.ok(jobPositionService.findAll());
+        return ResponseEntity.ok(jobPositionService.findAll().stream().map(jobPositionMapper::toResponseDTO).toList());
     }
 
     @GetMapping("/{id}")
@@ -38,7 +41,7 @@ public class JobPositionController {
             description = "Retorna os dados do cargo pelo identificador."
     )
     public ResponseEntity<JobPositionResponseDTO> findById(@PathVariable UUID id) {
-        return ResponseEntity.ok(jobPositionService.findById(id));
+        return ResponseEntity.ok(jobPositionMapper.toResponseDTO(jobPositionService.findById(id)));
     }
 
     @PostMapping
@@ -48,12 +51,12 @@ public class JobPositionController {
             description = "Cadastra um novo cargo e retorna o recurso criado. Apenas administradores."
     )
     public ResponseEntity<JobPositionResponseDTO> create(@RequestBody @Valid CreateJobPositionDTO dto) {
-        JobPositionResponseDTO jobPositionCreated = jobPositionService.create(dto);
+        JobPosition jobPositionCreated = jobPositionService.create(dto);
 
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(jobPositionCreated.id()).toUri();
+                .path("/{id}").buildAndExpand(jobPositionCreated.getId()).toUri();
 
-        return ResponseEntity.created(location).body(jobPositionCreated);
+        return ResponseEntity.created(location).body(jobPositionMapper.toResponseDTO(jobPositionCreated));
     }
 
     @PutMapping("/{id}")
@@ -64,7 +67,7 @@ public class JobPositionController {
     )
     public ResponseEntity<JobPositionResponseDTO> update(@PathVariable UUID id,
                                                          @RequestBody @Valid CreateJobPositionDTO dto) {
-        return ResponseEntity.ok(jobPositionService.update(id, dto));
+        return ResponseEntity.ok(jobPositionMapper.toResponseDTO(jobPositionService.update(id, dto)));
     }
 
     @DeleteMapping("/{id}")
