@@ -6,4 +6,5 @@ import java.util.UUID;
 
 public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
     boolean existsByDepartmentId(UUID departmentId);
+    boolean existsByJobPositionId(UUID jobPositionId);
 }
