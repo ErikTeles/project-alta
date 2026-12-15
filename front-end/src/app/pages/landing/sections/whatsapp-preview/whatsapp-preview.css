@@ -1,6 +1,7 @@
 .whatsapp-preview {
   padding-block: var(--padding-xxl);
   background-color: var(--bg-light);
+  scroll-margin-top: var(--padding-xxl);
 }
 
 .whatsapp-preview__inner {

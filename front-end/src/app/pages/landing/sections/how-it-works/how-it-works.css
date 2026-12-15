@@ -1,6 +1,7 @@
 .how-it-works {
   padding-block: var(--padding-xxl);
   background-color: var(--color-primary);
+  scroll-margin-top: var(--padding-xxl);
 }
 
 .how-it-works__header {

@@ -3,6 +3,7 @@
   padding-top: var(--padding-xxl);
   background-color: var(--bg-light);
   color: var(--text-on-dark);
+  scroll-margin-top: var(--padding-xxl);
 }
 
 .hero::before {

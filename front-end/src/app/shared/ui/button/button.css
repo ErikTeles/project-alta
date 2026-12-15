@@ -57,3 +57,13 @@
 .app-button--outline:hover {
   background-color: var(--color-hover);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-button {
+    transition: none;
+  }
+
+  .app-button:hover {
+    transform: none;
+  }
+}

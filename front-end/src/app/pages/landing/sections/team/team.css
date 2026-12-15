@@ -1,6 +1,7 @@
 .team {
   padding-block: var(--padding-xxl);
   background-color: var(--color-primary);
+  scroll-margin-top: var(--padding-xxl);
 }
 
 .team__header {

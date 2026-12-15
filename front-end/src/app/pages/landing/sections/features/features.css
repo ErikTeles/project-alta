@@ -1,6 +1,7 @@
 .features {
   padding-block: var(--padding-xxl);
   background-color: var(--bg-light);
+  scroll-margin-top: var(--padding-xxl);
 }
 
 .features__header {

@@ -2,6 +2,7 @@
   padding-block: var(--padding-xxl);
   background: var(--gradient-cta);
   color: var(--text-on-dark);
+  scroll-margin-top: var(--padding-xxl);
 }
 
 .cta__inner {
