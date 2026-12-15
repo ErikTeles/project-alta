@@ -1,1 +1,15 @@
-<p>navbar works!</p>
+<header class="navbar">
+  <nav class="navbar__inner container" aria-label="Navegação principal">
+    <a class="navbar__brand" href="#inicio" aria-label="ALTA - início">ALTA</a>
+
+    <ul class="navbar__links">
+      @for (link of links; track link.href) {
+        <li class="navbar__item">
+          <a class="navbar__link" [href]="link.href">{{ link.label }}</a>
+        </li>
+      }
+    </ul>
+
+    <a appButton variant="dark" href="#contato" class="navbar__cta">Falar com a equipe</a>
+  </nav>
+</header>
