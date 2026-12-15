@@ -9,7 +9,7 @@
   --color-quaternary: #84a282;
 
   --color-hover: #f5f5f3;
-  --color-click: #002ed0;
+  --color-click: #4f8a32;
   --color-icon: #7c7b7b;
   --color-outline: #d7d7d7;
   --color-divider: #b8cfb3;
@@ -24,6 +24,27 @@
   --text-disabled: #3d3d3d;
 
   --border-color: #a6a6a6;
+
+  /* Brand: verdes profundos (hero e destaques) */
+  --green-900: #1f4d0c;
+  --green-600: #4f8a32;
+  --green-400: #86b95f;
+  --color-accent: #8cf53a;
+
+  /* Superfícies escuras (mockups, cards escuros, rodapé) */
+  --surface-dark: #111312;
+  --surface-dark-soft: #1c1f1d;
+  --text-on-dark: #ffffff;
+  --text-on-dark-muted: #9a9f9b;
+
+  /* Gradientes */
+  --gradient-hero: linear-gradient(
+    160deg,
+    var(--green-900) 0%,
+    var(--green-600) 60%,
+    var(--green-400) 100%
+  );
+  --gradient-cta: linear-gradient(180deg, var(--green-900) 0%, var(--surface-dark) 70%);
 
   /* Fonts */
 
@@ -71,15 +92,16 @@
   --border-radius-l: 16px;
   --border-radius-xl: 24px;
   --border-radius-xxl: 32px;
+  --border-radius-pill: 999px;
 
   /* Shadows */
   --box-shadow-card: 0px 4px 24px 0px #7b7b7b26;
   --shadow-sm: 0px 0px 10px rgba(132, 132, 132, 15%);
   --shadow-md: 0px 0px 20px rgba(132, 132, 132, 20%);
   --shadow-lg: 0px 0px 30px rgba(132, 132, 132, 25%);
-  --shadow-focus: 0px 0px 0px 2px #643296;
+  --shadow-focus: 0px 0px 0px 2px #4f8a32;
   --shadow-outline: 0px 0px 0px 2px #e8e8e8;
-  --shadow-button-focus: 0px 0px 0px 2px #af4bfe;
+  --shadow-button-focus: 0px 0px 0px 2px #4f8a32;
 
   /* Blur */
   --blur: 4px;
@@ -91,9 +113,25 @@
   --screen-tv: 1920px;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body {
   font-family: var(--font-text);
   font-weight: var(--font-regular);
   background-color: var(--bg-light);
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  width: min(100% - 2rem, var(--max-width-block));
+  margin-inline: auto;
 }
