@@ -5,10 +5,11 @@ import { Hero } from './sections/hero/hero';
 import { Features } from './sections/features/features';
 import { HowItWorks } from './sections/how-it-works/how-it-works';
 import { WhatsappPreview } from './sections/whatsapp-preview/whatsapp-preview';
+import { Team } from './sections/team/team';
 
 @Component({
   selector: 'app-landing',
-  imports: [Navbar, Footer, Hero, Features, HowItWorks, WhatsappPreview],
+  imports: [Navbar, Footer, Hero, Features, HowItWorks, WhatsappPreview, Team],
   templateUrl: './landing.html',
   styleUrl: './landing.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
