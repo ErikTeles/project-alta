@@ -12,11 +12,11 @@
 
 .whatsapp-preview__eyebrow {
   margin: 0 0 var(--margin-xs);
-  font-size: var(--font-size-s);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-medium);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-click);
+  color: var(--text-secondary);
 }
 
 .whatsapp-preview__title {
@@ -25,8 +25,9 @@
   font-family: var(--font-text);
   font-size: var(--font-size-xl);
   font-weight: var(--font-bold);
-  line-height: 1.2;
-  color: var(--text-primary);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--ink);
 }
 
 .whatsapp-preview__description {
@@ -44,12 +45,12 @@
   flex-direction: column;
   gap: var(--gap-s);
   color: var(--text-secondary);
-  font-size: var(--font-size-m);
+  font-size: var(--font-size-s);
   line-height: 1.6;
 }
 
 .whatsapp-preview__point::marker {
-  color: var(--color-click);
+  color: var(--accent-text);
 }
 
 .whatsapp-preview__device {
@@ -60,10 +61,9 @@
 .phone {
   width: min(100%, 22rem);
   padding: var(--padding-s);
-  background-color: var(--surface-dark);
-  border: 1px solid var(--surface-dark-soft);
+  background-color: var(--ink);
+  border: 1px solid var(--ink);
   border-radius: var(--border-radius-xxl);
-  box-shadow: var(--shadow-lg);
 }
 
 .phone__top {
@@ -75,12 +75,12 @@
 .phone__speaker {
   width: 4rem;
   height: 0.35rem;
-  background-color: var(--surface-dark-soft);
+  background-color: #3a3a38;
   border-radius: var(--border-radius-pill);
 }
 
 .phone__screen {
-  background-color: var(--surface-dark-soft);
+  background-color: var(--surface);
   border-radius: var(--border-radius-xl);
   overflow: hidden;
 }
@@ -90,8 +90,8 @@
   align-items: center;
   gap: var(--gap-s);
   padding: var(--padding-m);
-  background-color: var(--surface-dark);
-  border-bottom: 1px solid var(--surface-dark-soft);
+  background-color: var(--muted);
+  border-bottom: 1px solid var(--line);
 }
 
 .phone__avatar {
@@ -102,22 +102,22 @@
   height: 2.25rem;
   font-size: var(--font-size-s);
   font-weight: var(--font-bold);
-  color: var(--green-900);
-  background-color: var(--color-tertiary);
+  color: var(--ink);
+  background-color: var(--accent);
   border-radius: var(--border-radius-pill);
 }
 
 .phone__chat-name {
   display: block;
   font-size: var(--font-size-m);
-  font-weight: var(--font-medium);
-  color: var(--text-on-dark);
+  font-weight: var(--font-bold);
+  color: var(--ink);
 }
 
 .phone__chat-status {
   display: block;
   font-size: var(--font-size-xs);
-  color: var(--text-on-dark-muted);
+  color: var(--text-secondary);
 }
 
 .phone__messages {
@@ -130,32 +130,33 @@
 .phone__bubble {
   max-width: 18rem;
   padding: var(--padding-m);
-  background-color: var(--surface-dark);
+  background-color: var(--muted);
   border-radius: var(--border-radius-l);
+  border-bottom-left-radius: 4px;
 }
 
 .phone__message {
   margin: 0;
   font-size: var(--font-size-s);
   line-height: 1.6;
-  color: var(--text-on-dark);
+  color: var(--ink);
 }
 
 .phone__message strong {
-  color: var(--text-on-dark);
-  font-weight: var(--font-medium);
+  color: inherit;
+  font-weight: var(--font-bold);
 }
 
 .phone__message--question {
   margin-top: var(--margin-s);
-  color: var(--text-on-dark-muted);
+  color: var(--text-secondary);
 }
 
 .phone__time {
   display: block;
   margin-top: var(--margin-s);
   font-size: var(--font-size-xs);
-  color: var(--text-on-dark-muted);
+  color: var(--text-3);
   text-align: right;
 }
 
@@ -170,23 +171,17 @@
   font-family: var(--font-text);
   font-size: var(--font-size-s);
   font-weight: var(--font-medium);
-  color: var(--text-on-dark);
-  background-color: transparent;
-  border: 1px solid var(--text-on-dark-muted);
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--border-radius-pill);
   cursor: default;
 }
 
 .phone__action--confirm {
-  color: var(--green-900);
-  background-color: var(--color-tertiary);
-  border-color: var(--color-tertiary);
-}
-
-@media (min-width: 640px) {
-  .whatsapp-preview__title {
-    font-size: var(--font-size-xxl);
-  }
+  color: var(--ink);
+  background-color: var(--accent);
+  border-color: var(--accent);
 }
 
 @media (min-width: 1024px) {

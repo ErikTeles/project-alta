@@ -1,6 +1,6 @@
 .team {
   padding-block: var(--padding-xxl);
-  background-color: var(--color-primary);
+  background-color: var(--bg-light);
   scroll-margin-top: var(--padding-xxl);
 }
 
@@ -13,11 +13,11 @@
 
 .team__eyebrow {
   margin: 0 0 var(--margin-xs);
-  font-size: var(--font-size-s);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-medium);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-click);
+  color: var(--text-secondary);
 }
 
 .team__title {
@@ -25,8 +25,9 @@
   font-family: var(--font-text);
   font-size: var(--font-size-xl);
   font-weight: var(--font-bold);
-  line-height: 1.2;
-  color: var(--text-primary);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--ink);
 }
 
 .team__lead {
@@ -43,8 +44,8 @@
 
 .team-card {
   padding: var(--padding-l);
-  background-color: var(--bg-light);
-  border: 1px solid var(--color-outline);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--border-radius-xl);
   text-align: center;
 }
@@ -56,21 +57,22 @@
   width: 3.5rem;
   height: 3.5rem;
   margin-bottom: var(--margin-m);
-  background-color: var(--color-tertiary);
+  background-color: var(--accent-soft);
   border-radius: var(--border-radius-pill);
 }
 
 .team-card__initials {
   font-size: var(--font-size-m);
   font-weight: var(--font-bold);
-  color: var(--green-900);
+  color: var(--accent-text);
 }
 
 .team-card__name {
   margin: 0;
   font-size: var(--font-size-l);
-  font-weight: var(--font-medium);
-  color: var(--text-primary);
+  font-weight: var(--font-bold);
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
 
 .team-card__role {
@@ -81,10 +83,6 @@
 }
 
 @media (min-width: 640px) {
-  .team__title {
-    font-size: var(--font-size-xxl);
-  }
-
   .team__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

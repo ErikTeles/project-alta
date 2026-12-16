@@ -1,7 +1,7 @@
 .footer {
   padding-top: var(--padding-xxl);
   padding-bottom: var(--padding-l);
-  background-color: var(--surface-dark);
+  background-color: var(--ink);
   color: var(--text-on-dark);
 }
 
@@ -9,19 +9,20 @@
   display: grid;
   gap: var(--gap-xl);
   padding-bottom: var(--padding-xl);
-  border-bottom: 1px solid var(--surface-dark-soft);
+  border-bottom: 1px solid #2a2a28;
 }
 
 .footer__logo {
   margin: 0;
   font-size: var(--font-size-l);
   font-weight: var(--font-bold);
+  letter-spacing: -0.02em;
   color: var(--text-on-dark);
 }
 
 .footer__tagline {
   margin: var(--margin-xs) 0 0;
-  font-size: var(--font-size-m);
+  font-size: var(--font-size-s);
   font-weight: var(--font-medium);
   color: var(--text-on-dark);
 }
@@ -42,8 +43,10 @@
 
 .footer__heading {
   margin: 0 0 var(--margin-s);
-  font-size: var(--font-size-s);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-on-dark);
 }
 
