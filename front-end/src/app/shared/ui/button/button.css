@@ -16,7 +16,12 @@
   transition:
     background-color 0.2s ease,
     color 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.app-button:active {
+  transform: translateY(1px);
 }
 
 .app-button:focus-visible {
@@ -54,5 +59,9 @@
 @media (prefers-reduced-motion: reduce) {
   .app-button {
     transition: none;
+  }
+
+  .app-button:active {
+    transform: none;
   }
 }

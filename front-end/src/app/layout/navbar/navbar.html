@@ -1,6 +1,16 @@
 <header class="navbar">
   <nav class="navbar__inner container" aria-label="Navegação principal">
-    <a class="navbar__brand" href="#inicio" aria-label="ALTA - início">ALTA</a>
+    <a class="navbar__brand" href="#inicio" aria-label="ALTA - início">
+      <span class="navbar__brand-mark" aria-hidden="true">
+        <img src="assets/img/logo-alta.png" alt="" width="28" height="28" />
+      </span>
+      <img
+        class="navbar__brand-word"
+        src="assets/img/logo-alta-nome.png"
+        alt="ALTA"
+        height="16"
+      />
+    </a>
 
     <ul class="navbar__links">
       @for (link of links; track link.href) {
@@ -10,6 +20,11 @@
       }
     </ul>
 
-    <a appButton variant="dark" href="#contato" class="navbar__cta">Falar com a equipe</a>
+    <div class="navbar__actions">
+      <div class="navbar__team">
+        <a appButton variant="dark" href="#contato" class="navbar__cta">Falar com a equipe</a>
+      </div>
+      <a appButton variant="accent" href="/entrar" class="navbar__cta">Acessar sistema</a>
+    </div>
   </nav>
 </header>

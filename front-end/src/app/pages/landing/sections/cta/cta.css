@@ -44,10 +44,34 @@
 
 .cta__actions {
   margin-top: var(--margin-l);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap-xs);
+}
+
+.cta__arrow {
+  width: 1.125rem;
+  height: 1.125rem;
+  transition: transform 0.2s ease;
+}
+
+.cta__button:hover .cta__arrow {
+  transform: translateX(2px);
 }
 
 @media (min-width: 640px) {
   .cta__inner {
     padding-block: calc(var(--padding-xxl) + var(--padding-l));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta__arrow {
+    transition: none;
+  }
+
+  .cta__button:hover .cta__arrow {
+    transform: none;
   }
 }
