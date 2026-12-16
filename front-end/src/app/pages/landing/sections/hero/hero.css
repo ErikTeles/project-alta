@@ -67,14 +67,6 @@
   border-radius: var(--border-radius-xl);
 }
 
-.hero__mockup-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--border-radius-l);
-  background-color: var(--muted);
-}
-
 @media (min-width: 640px) {
   .hero {
     padding-top: calc(var(--padding-xxl) + var(--padding-l));
