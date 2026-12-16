@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-type ButtonVariant = 'primary' | 'dark' | 'outline';
+type ButtonVariant = 'accent' | 'dark' | 'light';
 
 @Component({
   selector: 'a[appButton], button[appButton]',
@@ -9,11 +9,11 @@ type ButtonVariant = 'primary' | 'dark' | 'outline';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'app-button',
-    '[class.app-button--primary]': "variant() === 'primary'",
+    '[class.app-button--accent]': "variant() === 'accent'",
     '[class.app-button--dark]': "variant() === 'dark'",
-    '[class.app-button--outline]': "variant() === 'outline'",
+    '[class.app-button--light]': "variant() === 'light'",
   },
 })
 export class Button {
-  variant = input<ButtonVariant>('primary');
+  variant = input<ButtonVariant>('accent');
 }
