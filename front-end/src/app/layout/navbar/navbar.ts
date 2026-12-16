@@ -20,6 +20,7 @@ export class Navbar {
   readonly links: NavLink[] = [
     { label: 'Recursos', href: '#recursos' },
     { label: 'Como funciona', href: '#como-funciona' },
+    { label: 'Planos', href: '#planos' },
     { label: 'Equipe', href: '#equipe' },
   ];
 

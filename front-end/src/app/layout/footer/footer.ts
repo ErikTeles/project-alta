@@ -19,6 +19,7 @@ export class Footer {
       items: [
         { label: 'Recursos', href: '#recursos' },
         { label: 'Como funciona', href: '#como-funciona' },
+        { label: 'Planos', href: '#planos' },
         { label: 'Avisos no WhatsApp', href: '#whatsapp' },
       ],
     },
