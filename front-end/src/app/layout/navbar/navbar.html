@@ -22,9 +22,27 @@
 
     <div class="navbar__actions">
       <div class="navbar__team">
-        <a appButton variant="dark" href="#contato" class="navbar__cta">Falar com a equipe</a>
+        <button
+          appButton
+          variant="dark"
+          icon="chat"
+          type="button"
+          class="navbar__cta"
+          (click)="scrollToContact()"
+        >
+          Falar com a equipe
+        </button>
       </div>
-      <a appButton variant="accent" href="/entrar" class="navbar__cta">Acessar sistema</a>
+      <button
+        appButton
+        variant="accent"
+        icon="arrow-right"
+        type="button"
+        class="navbar__cta"
+        (click)="openSignIn()"
+      >
+        Acessar sistema
+      </button>
     </div>
   </nav>
 </header>

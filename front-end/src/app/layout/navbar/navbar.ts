@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { Button } from '../../shared/ui/button/button';
 
 interface NavLink {
@@ -14,9 +15,19 @@ interface NavLink {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Navbar {
+  private readonly router = inject(Router);
+
   readonly links: NavLink[] = [
     { label: 'Recursos', href: '#recursos' },
     { label: 'Como funciona', href: '#como-funciona' },
     { label: 'Equipe', href: '#equipe' },
   ];
+
+  scrollToContact(): void {
+    document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  openSignIn(): void {
+    void this.router.navigate(['/entrar']);
+  }
 }

@@ -42,19 +42,9 @@
   gap: var(--gap-xs);
 }
 
-.hero__arrow {
-  width: 1.125rem;
-  height: 1.125rem;
-  transition: transform 0.2s ease;
-}
-
 .hero__actions a.hero__secondary:hover {
   background-color: var(--ink);
   color: var(--text-on-dark);
-}
-
-.hero__secondary:hover .hero__arrow {
-  transform: translateY(2px);
 }
 
 .hero__mockup {
@@ -83,12 +73,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero__arrow {
-    transition: none;
-  }
-
-  .hero__secondary:hover .hero__arrow {
-    transform: none;
-  }
-}

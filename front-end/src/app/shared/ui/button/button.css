@@ -29,6 +29,37 @@
   box-shadow: var(--shadow-button-focus);
 }
 
+.app-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.app-button__label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.app-button__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+}
+
+.app-button__icon svg {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.app-button--icon-arrow-right:hover .app-button__icon {
+  transform: translateX(2px);
+}
+
+.app-button--icon-arrow-down:hover .app-button__icon {
+  transform: translateY(2px);
+}
+
 .app-button--accent {
   background-color: var(--accent);
   color: var(--ink);
@@ -57,11 +88,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-button {
+  .app-button,
+  .app-button__icon {
     transition: none;
   }
 
   .app-button:active {
+    transform: none;
+  }
+
+  .app-button--icon-arrow-right:hover .app-button__icon,
+  .app-button--icon-arrow-down:hover .app-button__icon {
     transform: none;
   }
 }

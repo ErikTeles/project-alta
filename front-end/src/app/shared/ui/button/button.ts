@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 type ButtonVariant = 'accent' | 'dark' | 'light';
+type ButtonIcon = 'chat' | 'arrow-right' | 'arrow-down';
 
 @Component({
   selector: 'a[appButton], button[appButton]',
@@ -12,8 +13,11 @@ type ButtonVariant = 'accent' | 'dark' | 'light';
     '[class.app-button--accent]': "variant() === 'accent'",
     '[class.app-button--dark]': "variant() === 'dark'",
     '[class.app-button--light]': "variant() === 'light'",
+    '[class.app-button--icon-arrow-right]': "icon() === 'arrow-right'",
+    '[class.app-button--icon-arrow-down]': "icon() === 'arrow-down'",
   },
 })
 export class Button {
   variant = input<ButtonVariant>('accent');
+  icon = input<ButtonIcon | null>(null);
 }
