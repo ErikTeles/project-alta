@@ -10,6 +10,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 export class Sidebar {
   managementItems = [
     { link: 'dashboard', icon: '', label: 'Dashboard' },
+    { link: 'matriz-treinamentos', icon: '', label: 'Matriz de Treinamentos' },
     { link: 'agenda', icon: '', label: 'Agenda' },
   ];
 
