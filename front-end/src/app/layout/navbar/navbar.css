@@ -2,8 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background-color: var(--surface);
-  border-bottom: 1px solid var(--line);
+  background-color: var(--ink);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .navbar__inner {
@@ -30,6 +30,7 @@
   flex-shrink: 0;
   border-radius: 12px;
   background-color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
 .navbar__brand-mark img {
@@ -43,6 +44,7 @@
   display: block;
   height: 16px;
   width: auto;
+  filter: invert(1);
 }
 
 .navbar__links {
@@ -63,7 +65,7 @@
   font-family: var(--font-text);
   font-size: 0.9375rem;
   font-weight: var(--font-medium);
-  color: var(--text-secondary);
+  color: rgba(255, 255, 255, 0.68);
   text-decoration: none;
   transition:
     background-color 0.2s ease,
@@ -71,13 +73,13 @@
 }
 
 .navbar__link:hover {
-  background-color: var(--muted);
-  color: var(--ink);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-on-dark);
 }
 
 .navbar__link:focus-visible {
   outline: none;
-  box-shadow: var(--shadow-focus);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .navbar__actions {

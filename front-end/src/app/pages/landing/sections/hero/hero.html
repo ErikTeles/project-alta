@@ -1,21 +1,41 @@
 <section class="hero" id="inicio">
+  <div class="hero__glow hero__glow--lime" aria-hidden="true"></div>
+  <div class="hero__glow hero__glow--warm" aria-hidden="true"></div>
+
   <div class="hero__inner container">
-    <h1 class="hero__title">Treinamento certo, hora certa.</h1>
-    <p class="hero__subtitle">
-      Organize turnos, colaboradores, instrutores e salas em um só lugar. Envie alertas por
-      WhatsApp e e-mail, confirme presenças e reagende quando precisar.
-    </p>
-    <div class="hero__actions">
-      <a appButton variant="accent" icon="arrow-right" href="/entrar">Acessar o sistema</a>
-      <a appButton variant="light" icon="arrow-down" href="#como-funciona" class="hero__secondary">
-        Ver como funciona
-      </a>
+    <div class="hero__content">
+      <h1 class="hero__title">
+        Treinamento certo,
+        <span class="hero__title-accent">hora certa.</span>
+      </h1>
+
+      <p class="hero__subtitle">
+        Organize turnos, colaboradores, instrutores e salas em um só lugar. Envie alertas por
+        WhatsApp e e-mail, confirme presenças e reagende quando precisar.
+      </p>
+
+      <div class="hero__actions">
+        <a appButton variant="accent" icon="arrow-right" href="/entrar">Acessar o sistema</a>
+        <a
+          appButton
+          variant="light"
+          icon="arrow-down"
+          href="#como-funciona"
+          class="hero__secondary"
+        >
+          Ver como funciona
+        </a>
+      </div>
     </div>
 
-    <div class="hero__mockup" aria-hidden="true">
-      <div class="hero__mockup-frame">
-        <app-hero-mockup />
-      </div>
+    <div class="hero__media">
+      <app-hero-video />
+    </div>
+  </div>
+
+  <div class="hero__mockup container">
+    <div class="hero__mockup-frame">
+      <app-hero-mockup />
     </div>
   </div>
 </section>

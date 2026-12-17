@@ -51,6 +51,13 @@
   --green-400: #b7f27a;
   --color-accent: var(--accent);
 
+  /* Acentos humanos (hero, destaques) */
+  --accent-warm: #ff6b4a;
+  --accent-warm-soft: #ffe3da;
+  --accent-warm-text: #9c2f17;
+  --accent-sun: #ffc94a;
+  --surface-cream: #fbf6ec;
+
   /* Superfícies escuras (mockups, cards escuros, rodapé) */
   --surface-dark: var(--ink);
   --surface-dark-soft: #1c1c1a;
