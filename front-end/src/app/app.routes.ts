@@ -1,7 +1,8 @@
 import { Routes } from '@angular/router';
-import { SignIn } from './features/user/sign-in/sign-in';
+import { authGuard } from './core/auth/auth-guard';
 import { PanelLayout } from './features/panel/components/panel-layout/panel-layout';
 import { Dashboard } from './features/panel/pages/dashboard/dashboard';
+import { SignIn } from './features/auth/sign-in/sign-in';
 
 export const routes: Routes = [
   {
@@ -12,6 +13,7 @@ export const routes: Routes = [
   {
     path: 'painel',
     component: PanelLayout,
+    canActivate: [authGuard],
     children: [
       {
         path: 'dashboard',
