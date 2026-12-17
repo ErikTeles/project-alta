@@ -22,12 +22,14 @@ public interface ScheduleEntryRepository extends JpaRepository<ScheduleEntry, UU
     List<ScheduleEntry> findAllByWeekStart(LocalDate weekStart);
 
     @EntityGraph(attributePaths = {"employee", "employee.user", "shift", "createdBy"})
-    List<ScheduleEntry> findAllByEmployeeUserId(UUID employeeId);
+    List<ScheduleEntry> findAllByEmployeeId(UUID employeeId);
 
     @EntityGraph(attributePaths = {"employee", "employee.user", "shift", "createdBy"})
-    List<ScheduleEntry> findAllByWeekStartAndEmployeeUserId(LocalDate weekStart, UUID employeeId);
+    List<ScheduleEntry> findAllByWeekStartAndEmployeeId(LocalDate weekStart, UUID employeeId);
 
-    boolean existsByEmployeeUserIdAndWorkDate(UUID employeeId, LocalDate workDate);
+    boolean existsByEmployeeIdAndWorkDate(UUID employeeId, LocalDate workDate);
+
+    boolean existsByEmployeeId(UUID employeeId);
 
     boolean existsByShiftId(UUID shiftId);
 }

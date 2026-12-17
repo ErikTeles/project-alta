@@ -1,0 +1,89 @@
+package br.com.alta.api.controller;
+
+import br.com.alta.api.domain.employee.*;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/employees")
+@RequiredArgsConstructor
+@Tag(name = "Funcionários", description = "Operações de gerenciamento de funcionários")
+@PreAuthorize("hasAnyRole('ADMIN','HR')")
+public class EmployeeController {
+    private final EmployeeService employeeService;
+    private final EmployeeMapper employeeMapper;
+
+    @GetMapping
+    @Operation(summary = "Listar funcionários", description = "Retorna os registros de funcionários com filtros opcionais.")
+    public ResponseEntity<List<EmployeeResponseDTO>> findAll(
+            @RequestParam(required = false) Boolean active,
+            @RequestParam(required = false) UUID userId,
+            @RequestParam(required = false) UUID departmentId,
+            @RequestParam(required = false) UUID jobPositionId
+    ) {
+        return ResponseEntity.ok(
+                employeeService.findAll(active, userId, departmentId, jobPositionId)
+                        .stream()
+                        .map(employeeMapper::toResponseDTO)
+                        .toList()
+        );
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Buscar funcionário por ID", description = "Retorna um registro de funcionário pelo identificador.")
+    public ResponseEntity<EmployeeResponseDTO> findById(@PathVariable UUID id) {
+        return ResponseEntity.ok(employeeMapper.toResponseDTO(employeeService.findById(id)));
+    }
+
+    @PostMapping
+    @Operation(summary = "Criar funcionário", description = "Cria um registro de funcionário vinculado a um usuário existente.")
+    public ResponseEntity<EmployeeResponseDTO> create(@RequestBody @Valid EmployeeCreateRequestDTO dto) {
+        Employee created = employeeService.create(dto);
+
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(created.getId())
+                .toUri();
+
+        return ResponseEntity.created(location).body(employeeMapper.toResponseDTO(created));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Atualizar funcionário", description = "Atualiza os dados de um registro de funcionário.")
+    public ResponseEntity<EmployeeResponseDTO> update(@PathVariable UUID id, @RequestBody @Valid EmployeeUpdateRequestDTO dto) {
+        return ResponseEntity.ok(employeeMapper.toResponseDTO(employeeService.update(id, dto)));
+    }
+
+    @PostMapping("/{id}/change-job-position")
+    @Operation(summary = "Alterar cargo do funcionário", description = "Encerra o registro atual e cria um novo registro com o novo cargo/departamento.")
+    public ResponseEntity<EmployeeResponseDTO> changeJobPosition(
+            @PathVariable UUID id,
+            @RequestBody @Valid EmployeeChangeJobPositionRequestDTO dto
+    ) {
+        Employee created = employeeService.changeJobPosition(id, dto);
+
+        URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/employees/{id}")
+                .buildAndExpand(created.getId())
+                .toUri();
+
+        return ResponseEntity.created(location).body(employeeMapper.toResponseDTO(created));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Excluir funcionário", description = "Exclui um registro de funcionário sem vínculos dependentes.")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        employeeService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}
