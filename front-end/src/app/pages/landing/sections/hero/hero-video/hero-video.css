@@ -21,7 +21,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 5px;
-  background: linear-gradient(90deg, var(--accent), var(--accent-sun), var(--accent-warm));
+  background: linear-gradient(90deg, var(--accent), var(--green-400));
 }
 
 .video-card__input {
@@ -73,10 +73,12 @@
   color: var(--text-primary);
   text-align: center;
   cursor: pointer;
-  background-color: var(--surface-cream);
-  background-image:
-    radial-gradient(18rem 10rem at 110% -10%, rgba(255, 107, 74, 0.18), transparent 65%),
-    radial-gradient(18rem 10rem at -10% 110%, rgba(137, 243, 54, 0.24), transparent 65%);
+  background-color: var(--muted);
+  background-image: radial-gradient(
+    18rem 10rem at -10% 110%,
+    rgba(137, 243, 54, 0.24),
+    transparent 65%
+  );
   border: 1.5px dashed rgba(17, 17, 17, 0.22);
   border-radius: var(--border-radius-l);
   transition:
@@ -95,7 +97,7 @@
 }
 
 .video-card__drop--active {
-  border-color: var(--accent-warm);
+  border-color: var(--accent);
   transform: translateY(-2px);
 }
 

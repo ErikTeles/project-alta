@@ -51,12 +51,14 @@
   --green-400: #b7f27a;
   --color-accent: var(--accent);
 
-  /* Acentos humanos (hero, destaques) */
-  --accent-warm: #ff6b4a;
-  --accent-warm-soft: #ffe3da;
-  --accent-warm-text: #9c2f17;
-  --accent-sun: #ffc94a;
-  --surface-cream: #fbf6ec;
+  /* Superfícies e temas de seção */
+  --section-dark: #0b0b0a;
+  --card-dark: #151512;
+  --line-dark: rgba(255, 255, 255, 0.1);
+  --text-on-dark-soft: #d8d8d4;
+
+  /* Tipografia de seção */
+  --font-size-section-title: clamp(1.875rem, 4vw, 2.5rem);
 
   /* Superfícies escuras (mockups, cards escuros, rodapé) */
   --surface-dark: var(--ink);

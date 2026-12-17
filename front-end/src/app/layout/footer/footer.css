@@ -1,7 +1,8 @@
 .footer {
   padding-top: var(--padding-xxl);
   padding-bottom: var(--padding-l);
-  background-color: var(--ink);
+  background-color: var(--section-dark);
+  border-top: 1px solid var(--line-dark);
   color: var(--text-on-dark);
 }
 
@@ -73,7 +74,7 @@
 
 .footer__link:focus-visible {
   outline: none;
-  box-shadow: var(--shadow-focus);
+  box-shadow: 0 0 0 2px var(--accent);
   border-radius: var(--border-radius-s);
 }
 

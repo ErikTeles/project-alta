@@ -5,9 +5,9 @@
   padding-bottom: var(--padding-xl);
   background-color: var(--ink);
   background-image:
-    radial-gradient(70rem 44rem at 88% -12%, rgba(255, 107, 74, 0.16), transparent 62%),
+    radial-gradient(70rem 44rem at 88% -12%, rgba(255, 255, 255, 0.06), transparent 62%),
     radial-gradient(56rem 44rem at -6% 8%, rgba(137, 243, 54, 0.14), transparent 60%),
-    linear-gradient(180deg, #0b0b0a 0%, var(--ink) 82%);
+    linear-gradient(180deg, var(--section-dark) 0%, var(--ink) 82%);
   color: var(--text-on-dark);
   scroll-margin-top: var(--padding-xxl);
 }
@@ -28,13 +28,13 @@
   opacity: 0.16;
 }
 
-.hero__glow--warm {
+.hero__glow--soft {
   top: 8rem;
   right: -8rem;
   width: 20rem;
   height: 20rem;
-  background-color: var(--accent-warm);
-  opacity: 0.12;
+  background-color: #ffffff;
+  opacity: 0.05;
 }
 
 .hero__inner {
@@ -77,7 +77,7 @@
   position: absolute;
   inset: 0.1em -0.08em 0.02em;
   z-index: -1;
-  background: linear-gradient(90deg, var(--accent), var(--accent-sun));
+  background: linear-gradient(90deg, var(--accent), var(--green-400));
   border-radius: 0.2em;
   transform: rotate(-1.2deg);
 }

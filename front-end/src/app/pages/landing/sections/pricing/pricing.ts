@@ -98,7 +98,7 @@ export class Pricing {
       cta: 'Falar com vendas',
       href: '#contato',
       icon: 'chat',
-      variant: 'dark',
+      variant: 'light',
     },
   ];
 
@@ -110,8 +110,7 @@ export class Pricing {
     },
     {
       question: 'Preciso contratar um pacote de WhatsApp?',
-      answer:
-        'Não. Os avisos saem pela conta oficial do ALTA, já inclusos no plano Profissional.',
+      answer: 'Não. Os avisos saem pela conta oficial do ALTA, já inclusos no plano Profissional.',
     },
     {
       question: 'Posso trocar de plano depois?',
@@ -127,8 +126,7 @@ export class Pricing {
     },
     {
       question: 'Como os dados são protegidos?',
-      answer:
-        'Acesso por perfil, criptografia em trânsito e armazenamento conforme a LGPD.',
+      answer: 'Acesso por perfil, criptografia em trânsito e armazenamento conforme a LGPD.',
     },
   ];
 
