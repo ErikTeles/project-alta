@@ -1,0 +1,133 @@
+﻿<header class="page-header">
+  <div>
+    <h1>Colaboradores</h1>
+    <p>248 pessoas em 5 setores e 3 turnos</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-white">
+      <i class="ti ti-upload" aria-hidden="true"></i>
+      Importar planilha
+    </button>
+    <button type="button" class="btn btn-dark">
+      <i class="ti ti-plus" aria-hidden="true"></i>
+      Novo colaborador
+    </button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="card-head">
+    <div class="toolbar">
+      <label class="search" aria-label="Buscar colaborador">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input
+          type="text"
+          placeholder="Buscar por nome ou matrícula"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </label>
+
+      <select class="select" [value]="sector()" (change)="onSectorChange($event)" aria-label="Setor">
+        <option value="all">Todos os setores</option>
+        @for (item of sectors; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+
+      <select
+        class="select"
+        [value]="situation()"
+        (change)="onSituationChange($event)"
+        aria-label="Situação"
+      >
+        <option value="all">Todas as situações</option>
+        <option value="ok">Em dia</option>
+        <option value="warn">A vencer</option>
+        <option value="danger">Vencido</option>
+      </select>
+    </div>
+
+    <div class="seg" aria-label="Filtro por turno">
+      <button type="button" [class.on]="shift() === 'all'" (click)="setShift('all')">
+        Todos os turnos
+      </button>
+      <button type="button" [class.on]="shift() === 'A'" (click)="setShift('A')">A</button>
+      <button type="button" [class.on]="shift() === 'B'" (click)="setShift('B')">B</button>
+      <button type="button" [class.on]="shift() === 'C'" (click)="setShift('C')">C</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Colaborador</th>
+          <th>Setor e cargo</th>
+          <th>Turno</th>
+          <th>Treinamentos</th>
+          <th>Próximo vencimento</th>
+          <th>Situação</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (person of filtered(); track person.registration) {
+          <tr>
+            <td>
+              <div class="person">
+                <div class="avatar">{{ initials(person.name) }}</div>
+                <div class="person-meta">
+                  <b>{{ person.name }}</b>
+                  <span>Matrícula {{ person.registration }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="person-meta">
+                <b class="role-title">{{ person.sector }}</b>
+                <span>{{ person.role }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="shift shift-{{ person.shift.toLowerCase() }}">{{ person.shift }}</span>
+            </td>
+            <td>
+              <div class="chips">
+                @for (training of person.trainings; track training) {
+                  <span class="chip">{{ training }}</span>
+                }
+              </div>
+            </td>
+            <td class="due">{{ person.nextDue }}</td>
+            <td>
+              <span class="badge" [class]="'badge b-' + person.situation">
+                {{ situationLabel(person.situation) }}
+              </span>
+            </td>
+            <td class="actions">
+              <button type="button" class="icon-btn ghost" aria-label="Mais opções">
+                <i class="ti ti-dots" aria-hidden="true"></i>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="empty">Ninguém encontrado com esses filtros.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-foot">
+    <span>Mostrando {{ filtered().length }} de 248 colaboradores</span>
+    <div class="pager" aria-label="Paginação">
+      <button type="button" class="on">1</button>
+      <button type="button">2</button>
+      <button type="button">3</button>
+      <button type="button">…</button>
+      <button type="button">25</button>
+    </div>
+  </div>
+</section>
