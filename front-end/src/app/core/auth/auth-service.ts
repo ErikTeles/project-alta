@@ -17,7 +17,7 @@ export class AuthService {
   async loadSession(): Promise<void> {
     try {
       const user = await firstValueFrom(
-        this.http.get<AuthenticatedUserDTO>(`${this.apiUrl}/auth/me`),
+        this.http.get<AuthenticatedUserDTO | null>(`${this.apiUrl}/auth/me`),
       );
       this._authenticatedUser.set(user);
     } catch {

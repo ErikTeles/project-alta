@@ -36,7 +36,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> {
                     authorize.requestMatchers(
                             "/auth/login",
-                            "/auth/logout"
+                            "/auth/logout",
+                            "/auth/me"
                     ).permitAll();
 
                     authorize.anyRequest().authenticated();
@@ -58,6 +59,7 @@ public class SecurityConfig {
                     authorize.requestMatchers(
                             "/auth/login",
                             "/auth/logout",
+                            "/auth/me",
                             "/error",
                             "/docs/**",
                             "/swagger-ui/**",
