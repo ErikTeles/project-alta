@@ -1,4 +1,4 @@
-export interface CredentialsDTO {
+export interface Credentials {
   email: string;
   password: string;
   rememberMe: boolean;
