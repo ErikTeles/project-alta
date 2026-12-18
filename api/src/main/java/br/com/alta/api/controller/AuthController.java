@@ -2,6 +2,7 @@ package br.com.alta.api.controller;
 
 import br.com.alta.api.domain.auth.AuthService;
 import br.com.alta.api.domain.auth.LoginRequestDTO;
+import br.com.alta.api.domain.auth.LoginResult;
 import br.com.alta.api.domain.auth.UserSessionDTO;
 import br.com.alta.api.domain.user.UserMapper;
 import br.com.alta.api.domain.user.UserService;
@@ -32,13 +33,15 @@ public class AuthController {
     private boolean cookieSecure;
 
     @PostMapping("/login")
-    @Operation(summary = "Realizar login", description = "Autentica o usuário e define o cookie HTTP-only access_token.")
-    public ResponseEntity<Void> login(@RequestBody @Valid LoginRequestDTO dto) {
-        String token = authService.login(dto);
+    @Operation(summary = "Realizar login", description = "Autentica o usuário, define o cookie HTTP-only access_token e retorna a sessão autenticada.")
+    public ResponseEntity<UserSessionDTO> login(@RequestBody @Valid LoginRequestDTO dto) {
+        LoginResult result = authService.login(dto);
 
-        ResponseCookie cookie = buildAuthCookie(token, authService.getTokenExpiration(dto.rememberMe()));
+        ResponseCookie cookie = buildAuthCookie(result.token(), authService.getTokenExpiration(dto.rememberMe()));
 
-        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookie.toString()).build();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(userMapper.toSessionResponseDTO(result.user()));
     }
 
     @GetMapping("/me")

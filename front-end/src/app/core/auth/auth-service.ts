@@ -1,20 +1,43 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
-import { Observable } from 'rxjs';
+import { computed, inject, Service, signal } from '@angular/core';
+import { firstValueFrom, Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LoginDTO } from './dtos/login-dto';
+import { AuthenticatedUserDTO } from './dtos/authenticated-user-dto';
+import { CredentialsDTO } from './dtos/credentials-dto';
 
 @Service()
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
 
-  // A API responde 204 e grava o cookie HTTP-only "access_token".
-  login(request: LoginDTO): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/auth/login`, request);
+  private _authenticatedUser = signal<AuthenticatedUserDTO | null>(null);
+  readonly authenticatedUser = this._authenticatedUser.asReadonly();
+  readonly isAuthenticated = computed(() => this._authenticatedUser() !== null);
+
+  async loadSession(): Promise<void> {
+    try {
+      const user = await firstValueFrom(
+        this.http.get<AuthenticatedUserDTO>(`${this.apiUrl}/auth/me`),
+      );
+      this._authenticatedUser.set(user);
+    } catch {
+      this._authenticatedUser.set(null);
+    }
   }
 
-  isAuthenticated(): boolean {
-    return true;
+  login(credentials: CredentialsDTO) {
+    return this.http
+      .post<AuthenticatedUserDTO>(`${this.apiUrl}/auth/login`, credentials)
+      .pipe(tap((user) => this._authenticatedUser.set(user)));
+  }
+
+  logout() {
+    return this.http
+      .post(`${this.apiUrl}/auth/logout`, {})
+      .pipe(tap(() => this._authenticatedUser.set(null)));
+  }
+
+  clear() {
+    this._authenticatedUser.set(null);
   }
 }
