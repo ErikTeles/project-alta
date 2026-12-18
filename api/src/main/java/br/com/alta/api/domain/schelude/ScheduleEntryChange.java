@@ -1,6 +1,5 @@
 package br.com.alta.api.domain.schelude;
 
-import br.com.alta.api.domain.shift.Shift;
 import br.com.alta.api.domain.user.User;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -32,14 +31,7 @@ public class ScheduleEntryChange {
     )
     private ScheduleEntry scheduleEntry;
 
-    // Valores anteriores à alteração
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-            name = "old_shift_id",
-            foreignKey = @ForeignKey(name = "fk_schedule_entry_change_old_shift")
-    )
-    private Shift oldShift;
-
+    // Valor anterior à alteração
     @Enumerated(EnumType.STRING)
     @Column(name = "old_entry_type")
     private ScheduleEntryType oldEntryType;

@@ -1,10 +1,8 @@
 package br.com.alta.api.domain.schelude;
 
 import br.com.alta.api.domain.employee.Employee;
-import br.com.alta.api.domain.shift.Shift;
 import br.com.alta.api.domain.user.User;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -61,14 +59,6 @@ public class ScheduleEntry {
     @Column(name = "entry_type", nullable = false)
     private ScheduleEntryType entryType;
 
-    // Obrigatório quando entryType = WORK; nulo nos demais casos
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-            name = "shift_id",
-            foreignKey = @ForeignKey(name = "fk_schedule_entry_shift")
-    )
-    private Shift shift;
-
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
@@ -80,11 +70,6 @@ public class ScheduleEntry {
             foreignKey = @ForeignKey(name = "fk_schedule_entry_created_by")
     )
     private User createdBy;
-
-    @AssertTrue(message = "O turno é obrigatório para dias de trabalho e deve ser vazio nos demais casos")
-    private boolean isShiftConsistentWithType() {
-        return (entryType == ScheduleEntryType.WORK) == (shift != null);
-    }
 
     @PrePersist
     @PreUpdate

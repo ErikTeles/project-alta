@@ -58,7 +58,7 @@ public class ScheduleEntryController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
-    @Operation(summary = "Atualizar lançamento de escala", description = "Atualiza o tipo/turno de um lançamento de escala e registra auditoria quando houver alteração. Apenas administradores e RH.")
+    @Operation(summary = "Atualizar lançamento de escala", description = "Atualiza o tipo de um lançamento de escala e registra auditoria quando houver alteração. Apenas administradores e RH.")
     public ResponseEntity<ScheduleEntryResponseDTO> update(@PathVariable UUID id, @RequestBody @Valid ScheduleEntryUpdateDTO dto) {
         return ResponseEntity.ok(scheduleEntryMapper.toResponseDTO(scheduleEntryService.update(id, dto)));
     }

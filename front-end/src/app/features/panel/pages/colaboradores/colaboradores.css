@@ -246,32 +246,6 @@
   color: #111111;
 }
 
-.shift {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.shift-a {
-  background: #111111;
-  color: #ffffff;
-}
-
-.shift-b {
-  background: #89f336;
-  color: #111111;
-}
-
-.shift-c {
-  background: #d8d8d4;
-  color: #111111;
-}
-
 .due {
   font-size: 13px;
   color: #111111;

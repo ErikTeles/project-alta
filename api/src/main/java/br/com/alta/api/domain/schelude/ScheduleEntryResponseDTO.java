@@ -10,8 +10,6 @@ public record ScheduleEntryResponseDTO(
         LocalDate workDate,
         LocalDate weekStart,
         ScheduleEntryType entryType,
-        UUID shiftId,
-        String shiftName,
         ScheduleStatus status,
         UUID createdBy
 ) {

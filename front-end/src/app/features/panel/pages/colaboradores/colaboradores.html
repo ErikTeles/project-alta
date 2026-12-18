@@ -1,7 +1,7 @@
 ﻿<header class="page-header">
   <div>
     <h1>Colaboradores</h1>
-    <p>248 pessoas em 5 setores e 3 turnos</p>
+    <p>248 pessoas em 5 setores</p>
   </div>
   <div class="header-actions">
     <button type="button" class="btn btn-white">
@@ -48,14 +48,6 @@
       </select>
     </div>
 
-    <div class="seg" aria-label="Filtro por turno">
-      <button type="button" [class.on]="shift() === 'all'" (click)="setShift('all')">
-        Todos os turnos
-      </button>
-      <button type="button" [class.on]="shift() === 'A'" (click)="setShift('A')">A</button>
-      <button type="button" [class.on]="shift() === 'B'" (click)="setShift('B')">B</button>
-      <button type="button" [class.on]="shift() === 'C'" (click)="setShift('C')">C</button>
-    </div>
   </div>
 
   <div class="table-wrap">
@@ -64,7 +56,6 @@
         <tr>
           <th>Colaborador</th>
           <th>Setor e cargo</th>
-          <th>Turno</th>
           <th>Treinamentos</th>
           <th>Próximo vencimento</th>
           <th>Situação</th>
@@ -90,9 +81,6 @@
               </div>
             </td>
             <td>
-              <span class="shift shift-{{ person.shift.toLowerCase() }}">{{ person.shift }}</span>
-            </td>
-            <td>
               <div class="chips">
                 @for (training of person.trainings; track training) {
                   <span class="chip">{{ training }}</span>
@@ -113,7 +101,7 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="7" class="empty">Ninguém encontrado com esses filtros.</td>
+            <td colspan="6" class="empty">Ninguém encontrado com esses filtros.</td>
           </tr>
         }
       </tbody>
