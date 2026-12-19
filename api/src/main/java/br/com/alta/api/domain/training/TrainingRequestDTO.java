@@ -5,8 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-import java.util.UUID;
-
 public record TrainingRequestDTO(
         @NotBlank(message = "O nome é obrigatório.")
         String name,
@@ -21,9 +19,6 @@ public record TrainingRequestDTO(
         @Positive(message = "O período de validade deve ser maior que zero.")
         Integer validityPeriod,
 
-        Boolean active,
-
-        @NotNull(message = "O tipo de registro é obrigatório.")
-        UUID recordTypeId
+        Boolean active
 ) {
 }

@@ -8,8 +8,6 @@ public record TrainingResponseDTO(
         String description,
         Integer workload,
         Integer validityPeriod,
-        Boolean active,
-        UUID recordTypeId,
-        String recordTypeName
+        Boolean active
 ) {
 }

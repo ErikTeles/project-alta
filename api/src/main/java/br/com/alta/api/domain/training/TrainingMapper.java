@@ -7,17 +7,13 @@ import org.mapstruct.MappingTarget;
 @Mapper
 public interface TrainingMapper {
 
-    @Mapping(target = "recordTypeId", source = "recordType.id")
-    @Mapping(target = "recordTypeName", source = "recordType.name")
     TrainingResponseDTO toResponseDTO(Training training);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "recordType", ignore = true)
     @Mapping(target = "active", expression = "java(dto.active() != null ? dto.active() : true)")
     Training toEntity(TrainingRequestDTO dto);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "recordType", ignore = true)
     @Mapping(target = "active", expression = "java(dto.active() != null ? dto.active() : training.getActive())")
     void updateEntity(TrainingRequestDTO dto, @MappingTarget Training training);
 }
