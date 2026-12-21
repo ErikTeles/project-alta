@@ -31,13 +31,13 @@ public class ScheduleEntryService {
     @Transactional(readOnly = true)
     public List<ScheduleEntry> findAll(LocalDate weekStart, UUID employeeId) {
         if (weekStart != null && employeeId != null) {
-            return scheduleEntryRepository.findAllByWeekStartAndEmployeeUserId(weekStart, employeeId);
+            return scheduleEntryRepository.findAllByWeekStartAndEmployeeId(weekStart, employeeId);
         }
         if (weekStart != null) {
             return scheduleEntryRepository.findAllByWeekStart(weekStart);
         }
         if (employeeId != null) {
-            return scheduleEntryRepository.findAllByEmployeeUserId(employeeId);
+            return scheduleEntryRepository.findAllByEmployeeId(employeeId);
         }
         return scheduleEntryRepository.findAll();
     }
@@ -53,9 +53,13 @@ public class ScheduleEntryService {
         Employee employee = employeeRepository.findById(dto.employeeId())
                 .orElseThrow(() -> new ObjectNotFoundException("Funcionário com ID " + dto.employeeId() + " não encontrado."));
 
+        if (!employee.isActive()) {
+            throw new ConstraintException("Não é possível criar lançamento para um funcionário inativo.");
+        }
+
         Shift shift = resolveShift(dto.entryType(), dto.shiftId());
 
-        if (scheduleEntryRepository.existsByEmployeeUserIdAndWorkDate(dto.employeeId(), dto.workDate())) {
+        if (scheduleEntryRepository.existsByEmployeeIdAndWorkDate(dto.employeeId(), dto.workDate())) {
             throw new ConstraintException("Já existe um lançamento de escala para este funcionário nesta data.");
         }
 
