@@ -4,6 +4,7 @@ import { guestGuard } from './core/auth/guest-guard';
 import { PanelLayout } from './features/panel/components/panel-layout/panel-layout';
 import { Dashboard } from './features/panel/pages/dashboard/dashboard';
 import { SignIn } from './features/auth/sign-in/sign-in';
+import { Employees } from './features/panel/pages/employees/employees';
 
 export const routes: Routes = [
   {
@@ -27,7 +28,7 @@ export const routes: Routes = [
       },
       {
         path: 'colaboradores',
-        component: Colaboradores,
+        component: Employees,
       },
       {
         path: '**',
