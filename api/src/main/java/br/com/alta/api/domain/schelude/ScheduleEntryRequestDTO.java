@@ -13,6 +13,8 @@ public record ScheduleEntryRequestDTO(
         LocalDate workDate,
 
         @NotNull(message = "O tipo de lançamento é obrigatório.")
-        ScheduleEntryType entryType
+        ScheduleEntryType entryType,
+
+        UUID shiftId
 ) {
 }

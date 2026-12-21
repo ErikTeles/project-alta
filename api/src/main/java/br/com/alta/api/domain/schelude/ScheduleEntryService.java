@@ -2,6 +2,8 @@ package br.com.alta.api.domain.schelude;
 
 import br.com.alta.api.domain.employee.Employee;
 import br.com.alta.api.domain.employee.EmployeeRepository;
+import br.com.alta.api.domain.shift.Shift;
+import br.com.alta.api.domain.shift.ShiftRepository;
 import br.com.alta.api.domain.user.UserService;
 import br.com.alta.api.infra.exception.ConstraintException;
 import br.com.alta.api.infra.exception.DataIntegrityException;
@@ -23,6 +25,7 @@ public class ScheduleEntryService {
     private final ScheduleEntryRepository scheduleEntryRepository;
     private final ScheduleEntryChangeRepository scheduleEntryChangeRepository;
     private final EmployeeRepository employeeRepository;
+    private final ShiftRepository shiftRepository;
     private final UserService userService;
 
     @Transactional(readOnly = true)
@@ -50,6 +53,8 @@ public class ScheduleEntryService {
         Employee employee = employeeRepository.findById(dto.employeeId())
                 .orElseThrow(() -> new ObjectNotFoundException("Funcionário com ID " + dto.employeeId() + " não encontrado."));
 
+        Shift shift = resolveShift(dto.entryType(), dto.shiftId());
+
         if (scheduleEntryRepository.existsByEmployeeUserIdAndWorkDate(dto.employeeId(), dto.workDate())) {
             throw new ConstraintException("Já existe um lançamento de escala para este funcionário nesta data.");
         }
@@ -58,6 +63,7 @@ public class ScheduleEntryService {
         entry.setEmployee(employee);
         entry.setWorkDate(dto.workDate());
         entry.setEntryType(dto.entryType());
+        entry.setShift(shift);
         entry.setStatus(ScheduleStatus.DRAFT);
         entry.setCreatedBy(userService.getAuthenticatedUser());
 
@@ -71,13 +77,16 @@ public class ScheduleEntryService {
     @Transactional
     public ScheduleEntry update(UUID id, ScheduleEntryUpdateDTO dto) {
         ScheduleEntry entry = findById(id);
+        Shift newShift = resolveShift(dto.entryType(), dto.shiftId());
 
         boolean entryTypeChanged = entry.getEntryType() != dto.entryType();
+        boolean shiftChanged = !sameShift(entry.getShift(), newShift);
 
-        if (entryTypeChanged) {
+        if (entryTypeChanged || shiftChanged) {
             ScheduleEntryChange change = new ScheduleEntryChange(
                     null,
                     entry,
+                    entry.getShift(),
                     entry.getEntryType(),
                     userService.getAuthenticatedUser(),
                     dto.reason(),
@@ -87,6 +96,7 @@ public class ScheduleEntryService {
         }
 
         entry.setEntryType(dto.entryType());
+        entry.setShift(newShift);
 
         try {
             return scheduleEntryRepository.save(entry);
@@ -112,5 +122,34 @@ public class ScheduleEntryService {
             throw new ConstraintException("Não é possível excluir um lançamento de escala publicado.");
         }
         scheduleEntryRepository.delete(entry);
+    }
+
+    private Shift resolveShift(ScheduleEntryType entryType, UUID shiftId) {
+        if (entryType == ScheduleEntryType.WORK) {
+            if (shiftId == null) {
+                throw new ConstraintException("O turno é obrigatório para lançamentos do tipo WORK.");
+            }
+            Shift shift = shiftRepository.findById(shiftId)
+                    .orElseThrow(() -> new ObjectNotFoundException("Turno com ID " + shiftId + " não encontrado."));
+            if (!shift.isActive()) {
+                throw new ConstraintException("Não é possível alocar um turno inativo.");
+            }
+            return shift;
+        }
+
+        if (shiftId != null) {
+            throw new ConstraintException("O turno deve ser vazio para lançamentos que não são do tipo WORK.");
+        }
+        return null;
+    }
+
+    private boolean sameShift(Shift current, Shift next) {
+        if (current == null && next == null) {
+            return true;
+        }
+        if (current == null || next == null) {
+            return false;
+        }
+        return current.getId().equals(next.getId());
     }
 }
