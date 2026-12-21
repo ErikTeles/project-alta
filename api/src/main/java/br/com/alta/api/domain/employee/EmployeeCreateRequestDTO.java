@@ -1,13 +1,15 @@
 package br.com.alta.api.domain.employee;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 import java.util.UUID;
 
 public record EmployeeCreateRequestDTO(
-        @NotNull(message = "O usuário é obrigatório.")
-        UUID userId,
+        @Valid
+        @NotNull(message = "Os dados do usuário são obrigatórios.")
+        EmployeeUserCreateRequestDTO user,
 
         @NotNull(message = "A data de admissão é obrigatória.")
         LocalDate admissionDate,

@@ -8,7 +8,7 @@ import br.com.alta.api.domain.occupationalrecords.OccupationalRecordRepository;
 import br.com.alta.api.domain.schelude.ScheduleEntryRepository;
 import br.com.alta.api.domain.training.EmployeeTrainingRepository;
 import br.com.alta.api.domain.user.User;
-import br.com.alta.api.domain.user.UserRepository;
+import br.com.alta.api.domain.user.UserService;
 import br.com.alta.api.infra.exception.ConstraintException;
 import br.com.alta.api.infra.exception.ObjectNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class EmployeeService {
     private final EmployeeRepository employeeRepository;
-    private final UserRepository userRepository;
+    private final UserService userService;
+    private final EmployeeMapper employeeMapper;
     private final DepartmentRepository departmentRepository;
     private final JobPositionRepository jobPositionRepository;
     private final ScheduleEntryRepository scheduleEntryRepository;
@@ -55,12 +56,7 @@ public class EmployeeService {
 
     @Transactional
     public Employee create(EmployeeCreateRequestDTO dto) {
-        User user = userRepository.findById(dto.userId())
-                .orElseThrow(() -> new ObjectNotFoundException("Usuário com ID " + dto.userId() + " não encontrado."));
-
-        if (employeeRepository.existsByUserIdAndActiveTrue(dto.userId())) {
-            throw new ConstraintException("Já existe um registro de funcionário ativo para este usuário.");
-        }
+        User user = userService.create(employeeMapper.toCreateUserDTO(dto.user()));
 
         Department department = departmentRepository.findById(dto.departmentId())
                 .orElseThrow(() -> new ObjectNotFoundException("Departamento com ID " + dto.departmentId() + " não encontrado."));

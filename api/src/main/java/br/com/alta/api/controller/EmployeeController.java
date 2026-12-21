@@ -46,7 +46,7 @@ public class EmployeeController {
     }
 
     @PostMapping
-    @Operation(summary = "Criar funcionário", description = "Cria um registro de funcionário vinculado a um usuário existente.")
+    @Operation(summary = "Criar funcionário", description = "Cria um usuário (perfil EMPLOYEE) e o registro de funcionário vinculado.")
     public ResponseEntity<EmployeeResponseDTO> create(@RequestBody @Valid EmployeeCreateRequestDTO dto) {
         Employee created = employeeService.create(dto);
 

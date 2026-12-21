@@ -1,5 +1,7 @@
 package br.com.alta.api.domain.employee;
 
+import br.com.alta.api.domain.user.CreateUserDTO;
+import br.com.alta.api.domain.user.Role;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -15,4 +17,16 @@ public interface EmployeeMapper {
     @Mapping(target = "jobPositionId", source = "jobPosition.id")
     @Mapping(target = "jobPositionName", source = "jobPosition.name")
     EmployeeResponseDTO toResponseDTO(Employee employee);
+
+    default CreateUserDTO toCreateUserDTO(EmployeeUserCreateRequestDTO dto) {
+        return new CreateUserDTO(
+                dto.name(),
+                dto.email(),
+                dto.password(),
+                dto.cpf(),
+                dto.birthDate(),
+                dto.phoneNumber(),
+                Role.EMPLOYEE
+        );
+    }
 }
