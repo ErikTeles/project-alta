@@ -1,5 +1,7 @@
 package br.com.alta.api.domain.training;
 
+import br.com.alta.api.domain.employee.Employee;
+import br.com.alta.api.domain.employee.EmployeeRepository;
 import br.com.alta.api.domain.instructor.Instructor;
 import br.com.alta.api.domain.instructor.InstructorRepository;
 import br.com.alta.api.infra.exception.ConstraintException;
@@ -9,10 +11,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +31,8 @@ public class TrainingSessionService {
     private final TrainingSessionRepository trainingSessionRepository;
     private final TrainingRepository trainingRepository;
     private final InstructorRepository instructorRepository;
+    private final EmployeeRepository employeeRepository;
+    private final EmployeeTrainingRepository employeeTrainingRepository;
     private final TrainingSessionMapper trainingSessionMapper;
 
     @Transactional(readOnly = true)
@@ -32,9 +44,22 @@ public class TrainingSessionService {
             throw new ConstraintException("A data final não pode ser anterior à data inicial.");
         }
 
-        return trainingSessionRepository.findAllByPeriod(start, end).stream()
-                .map(trainingSessionMapper::toSummaryDTO)
+        List<TrainingSession> sessions = trainingSessionRepository.findAllByPeriod(start, end);
+        Map<UUID, List<EmployeeTraining>> participantsBySession = participantsBySession(sessions);
+
+        return sessions.stream()
+                .map(session -> trainingSessionMapper.toSummaryDTO(
+                        session,
+                        participantsBySession.getOrDefault(session.getId(), List.of())))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public TrainingSessionSummaryDTO findById(UUID id) {
+        TrainingSession session = trainingSessionRepository.findById(id)
+                .orElseThrow(() -> new ObjectNotFoundException("Sessão de treinamento com ID " + id + " não encontrada."));
+
+        return trainingSessionMapper.toSummaryDTO(session, employeeTrainingRepository.findAllByTrainingSessionId(id));
     }
 
     @Transactional
@@ -47,6 +72,9 @@ public class TrainingSessionService {
                 .orElseThrow(() -> new ObjectNotFoundException("Treinamento com ID " + dto.trainingId() + " não encontrado."));
 
         Set<Instructor> instructors = resolveInstructors(dto.instructorIds());
+        Set<UUID> employeeIds = normalizeIds(dto.employeeIds());
+        List<Employee> employees = resolveActiveEmployees(employeeIds);
+        validateCapacity(dto.capacity(), employeeIds.size());
 
         TrainingSession session = new TrainingSession(
                 null,
@@ -60,7 +88,126 @@ public class TrainingSessionService {
                 instructors
         );
 
-        return trainingSessionMapper.toSummaryDTO(trainingSessionRepository.save(session));
+        TrainingSession saved = trainingSessionRepository.save(session);
+        List<EmployeeTraining> participants = enroll(saved, employees);
+
+        return trainingSessionMapper.toSummaryDTO(saved, participants);
+    }
+
+    @Transactional
+    public TrainingSessionSummaryDTO updateParticipants(UUID id, TrainingSessionParticipantsRequestDTO dto) {
+        TrainingSession session = trainingSessionRepository.findById(id)
+                .orElseThrow(() -> new ObjectNotFoundException("Sessão de treinamento com ID " + id + " não encontrada."));
+
+        Set<UUID> requestedIds = normalizeIds(dto.employeeIds());
+        List<EmployeeTraining> existing = employeeTrainingRepository.findAllByTrainingSessionId(id);
+        Map<UUID, EmployeeTraining> existingByEmployeeId = existing.stream()
+                .collect(Collectors.toMap(link -> link.getEmployee().getId(), Function.identity()));
+
+        List<EmployeeTraining> toRemove = existing.stream()
+                .filter(link -> !requestedIds.contains(link.getEmployee().getId()))
+                .toList();
+
+        boolean hasLockedLink = toRemove.stream().anyMatch(link ->
+                link.getStatus() == EmployeeTrainingStatus.COMPLETED
+                        || link.getStatus() == EmployeeTrainingStatus.FAILED);
+        if (hasLockedLink) {
+            throw new ConstraintException(
+                    "Não é possível remover colaboradores com treinamento concluído ou falho.");
+        }
+
+        validateCapacity(session.getCapacity(), requestedIds.size());
+
+        List<UUID> newEmployeeIds = requestedIds.stream()
+                .filter(employeeId -> !existingByEmployeeId.containsKey(employeeId))
+                .toList();
+        List<Employee> newEmployees = resolveActiveEmployees(newEmployeeIds);
+
+        employeeTrainingRepository.deleteAll(toRemove);
+        List<EmployeeTraining> added = enroll(session, newEmployees);
+
+        List<EmployeeTraining> finalParticipants = new ArrayList<>();
+        for (EmployeeTraining link : existing) {
+            if (requestedIds.contains(link.getEmployee().getId())) {
+                finalParticipants.add(link);
+            }
+        }
+        finalParticipants.addAll(added);
+
+        return trainingSessionMapper.toSummaryDTO(session, finalParticipants);
+    }
+
+    private Map<UUID, List<EmployeeTraining>> participantsBySession(List<TrainingSession> sessions) {
+        if (sessions.isEmpty()) {
+            return Map.of();
+        }
+
+        List<UUID> sessionIds = sessions.stream().map(TrainingSession::getId).toList();
+        return employeeTrainingRepository.findAllByTrainingSessionIdIn(sessionIds).stream()
+                .collect(Collectors.groupingBy(link -> link.getTrainingSession().getId()));
+    }
+
+    private Set<UUID> normalizeIds(List<UUID> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Set.of();
+        }
+
+        Set<UUID> uniqueIds = new LinkedHashSet<>();
+        for (UUID id : ids) {
+            if (id == null) {
+                throw new ConstraintException("Os IDs de colaboradores não podem ser nulos.");
+            }
+            uniqueIds.add(id);
+        }
+        return uniqueIds;
+    }
+
+    private List<Employee> resolveActiveEmployees(Collection<UUID> employeeIds) {
+        if (employeeIds.isEmpty()) {
+            return List.of();
+        }
+
+        List<Employee> employees = employeeRepository.findAllByIdWithUser(employeeIds);
+        if (employees.size() != employeeIds.size()) {
+            throw new ObjectNotFoundException("Um ou mais colaboradores informados não foram encontrados.");
+        }
+        if (employees.stream().anyMatch(employee -> !employee.isActive())) {
+            throw new ConstraintException("Apenas colaboradores ativos podem ser associados a treinamentos.");
+        }
+
+        return employees.stream()
+                .sorted(Comparator.comparing(
+                        employee -> employee.getUser().getName(),
+                        String.CASE_INSENSITIVE_ORDER))
+                .toList();
+    }
+
+    private void validateCapacity(Integer capacity, int participantCount) {
+        if (capacity != null && participantCount > capacity) {
+            throw new ConstraintException(
+                    "A quantidade de colaboradores (" + participantCount
+                            + ") excede a capacidade da turma (" + capacity + ").");
+        }
+    }
+
+    private List<EmployeeTraining> enroll(TrainingSession session, List<Employee> employees) {
+        if (employees.isEmpty()) {
+            return List.of();
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        List<EmployeeTraining> links = employees.stream()
+                .map(employee -> new EmployeeTraining(
+                        null,
+                        employee,
+                        session,
+                        EmployeeTrainingStatus.SCHEDULED,
+                        now,
+                        null,
+                        null))
+                .toList();
+
+        return employeeTrainingRepository.saveAll(links);
     }
 
     private Set<Instructor> resolveInstructors(List<UUID> instructorIds) {

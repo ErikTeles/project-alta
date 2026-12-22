@@ -23,6 +23,9 @@ export class EmployeesService {
     if (params.departmentId) {
       httpParams = httpParams.set('departmentId', params.departmentId);
     }
+    if (params.active !== undefined) {
+      httpParams = httpParams.set('active', String(params.active));
+    }
     if (params.situation) {
       httpParams = httpParams.set('situation', params.situation);
     }

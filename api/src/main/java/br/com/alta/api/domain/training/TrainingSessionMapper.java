@@ -10,9 +10,24 @@ import java.util.List;
 public class TrainingSessionMapper {
 
     public TrainingSessionSummaryDTO toSummaryDTO(TrainingSession session) {
+        return toSummaryDTO(session, List.of());
+    }
+
+    public TrainingSessionSummaryDTO toSummaryDTO(TrainingSession session, List<EmployeeTraining> participants) {
         List<TrainingSessionSummaryDTO.InstructorRef> instructors = session.getInstructors().stream()
                 .sorted(Comparator.comparing(Instructor::getName, String.CASE_INSENSITIVE_ORDER))
                 .map(instructor -> new TrainingSessionSummaryDTO.InstructorRef(instructor.getId(), instructor.getName()))
+                .toList();
+
+        List<TrainingSessionSummaryDTO.ParticipantRef> participantRefs = participants.stream()
+                .sorted(Comparator.comparing(
+                        participant -> participant.getEmployee().getUser().getName(),
+                        String.CASE_INSENSITIVE_ORDER))
+                .map(participant -> new TrainingSessionSummaryDTO.ParticipantRef(
+                        participant.getEmployee().getId(),
+                        participant.getEmployee().getUser().getName(),
+                        participant.getStatus(),
+                        participant.getEmployee().isActive()))
                 .toList();
 
         return new TrainingSessionSummaryDTO(
@@ -24,7 +39,8 @@ public class TrainingSessionMapper {
                 session.getCapacity(),
                 session.getStatus(),
                 new TrainingSessionSummaryDTO.TrainingRef(session.getTraining().getId(), session.getTraining().getName()),
-                instructors
+                instructors,
+                participantRefs
         );
     }
 }

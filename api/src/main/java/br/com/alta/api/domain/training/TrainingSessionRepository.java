@@ -7,10 +7,15 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface TrainingSessionRepository extends JpaRepository<TrainingSession, UUID> {
     boolean existsByTrainingId(UUID trainingId);
+
+    @Override
+    @EntityGraph(attributePaths = {"training", "instructors"})
+    Optional<TrainingSession> findById(UUID id);
 
     @EntityGraph(attributePaths = {"training", "instructors"})
     @Query("""

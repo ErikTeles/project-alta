@@ -14,11 +14,20 @@ public record TrainingSessionSummaryDTO(
         Integer capacity,
         TrainingStatus status,
         TrainingRef training,
-        List<InstructorRef> instructors
+        List<InstructorRef> instructors,
+        List<ParticipantRef> participants
 ) {
     public record TrainingRef(UUID id, String name) {
     }
 
     public record InstructorRef(UUID id, String name) {
+    }
+
+    public record ParticipantRef(
+            UUID employeeId,
+            String name,
+            EmployeeTrainingStatus status,
+            boolean active
+    ) {
     }
 }

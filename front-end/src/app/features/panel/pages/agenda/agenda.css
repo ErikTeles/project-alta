@@ -188,11 +188,29 @@
   text-align: right;
 }
 
+.detail-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
 .detail-section-title {
   font-size: 13px;
   font-weight: 600;
   color: #111111;
   margin-bottom: 8px;
+}
+
+.detail-section-header .detail-section-title {
+  margin-bottom: 0;
+}
+
+.detail-section-count {
+  margin-left: 4px;
+  font-weight: 400;
+  color: #8a8a86;
 }
 
 .chips {
@@ -211,6 +229,12 @@
   font-size: 12px;
   font-weight: 500;
   color: #111111;
+}
+
+.chip-inactive {
+  background: #eeeeec;
+  color: #5f5f5c;
+  text-decoration: line-through;
 }
 
 .muted {

@@ -5,6 +5,7 @@ import { PageMetadata } from './page-response';
 export interface EmployeeListParams {
   q?: string;
   departmentId?: string;
+  active?: boolean;
   situation?: Exclude<EmployeeSituation, 'NONE'> | 'NONE';
   page?: number;
   size?: number;

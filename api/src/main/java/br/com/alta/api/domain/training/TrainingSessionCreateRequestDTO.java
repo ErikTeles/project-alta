@@ -28,6 +28,8 @@ public record TrainingSessionCreateRequestDTO(
 
         TrainingStatus status,
 
-        List<UUID> instructorIds
+        List<UUID> instructorIds,
+
+        List<UUID> employeeIds
 ) {
 }

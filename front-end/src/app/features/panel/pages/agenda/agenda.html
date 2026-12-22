@@ -69,6 +69,31 @@
         </div>
 
         <div class="detail-section">
+          <div class="detail-section-header">
+            <div class="detail-section-title">
+              Colaboradores
+              @if (session.capacity !== null) {
+                <span class="detail-section-count">
+                  {{ session.participants.length }}/{{ session.capacity }}
+                </span>
+              }
+            </div>
+            <button type="button" class="link-btn" (click)="openParticipantsModal()">
+              Gerenciar
+            </button>
+          </div>
+          <div class="chips">
+            @for (participant of session.participants; track participant.employeeId) {
+              <span class="chip" [class.chip-inactive]="!participant.active">
+                {{ participant.name }}
+              </span>
+            } @empty {
+              <span class="muted">Nenhum colaborador vinculado.</span>
+            }
+          </div>
+        </div>
+
+        <div class="detail-section">
           <div class="detail-section-title">Instrutores</div>
           <div class="chips">
             @for (instructor of session.instructors; track instructor.id) {
@@ -95,4 +120,11 @@
   [initialEndTime]="createInitialEndTime()"
   (closed)="closeCreateModal()"
   (created)="onSessionCreated()"
+/>
+
+<app-training-session-participants-modal
+  [open]="participantsModalOpen()"
+  [session]="participantsSession()"
+  (closed)="closeParticipantsModal()"
+  (updated)="onParticipantsUpdated($event)"
 />

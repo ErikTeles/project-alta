@@ -17,8 +17,19 @@ export class TrainingSessionsService {
     return this.http.get<TrainingSessionSummary[]>(`${this.apiUrl}/training-sessions`, { params });
   }
 
+  findById(id: string): Observable<TrainingSessionSummary> {
+    return this.http.get<TrainingSessionSummary>(`${this.apiUrl}/training-sessions/${id}`);
+  }
+
   create(payload: TrainingSessionCreateRequest): Observable<TrainingSessionSummary> {
     return this.http.post<TrainingSessionSummary>(`${this.apiUrl}/training-sessions`, payload);
+  }
+
+  updateParticipants(id: string, employeeIds: string[]): Observable<TrainingSessionSummary> {
+    return this.http.put<TrainingSessionSummary>(
+      `${this.apiUrl}/training-sessions/${id}/employees`,
+      { employeeIds },
+    );
   }
 
   trainings(): Observable<TrainingOption[]> {

@@ -71,6 +71,16 @@
     </div>
 
     <div class="section">
+      <p class="section-title">Colaboradores</p>
+
+      <app-employee-selector
+        [selected]="selectedEmployees()"
+        [capacity]="capacityLimit()"
+        (selectedChange)="selectedEmployees.set($event)"
+      />
+    </div>
+
+    <div class="section">
       <p class="section-title">Instrutores</p>
 
       @if (optionsLoading() && instructors().length === 0) {

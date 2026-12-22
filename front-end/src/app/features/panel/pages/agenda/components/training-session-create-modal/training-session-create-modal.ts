@@ -2,14 +2,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
+import { EmployeeSelector } from '../../../../components/employee-selector/employee-selector';
 import { Modal } from '../../../../components/modal/modal';
 import { TrainingSessionsService } from '../../../../services/training-sessions-service';
+import { EmployeeSelection } from '../../../../types/employee-selection';
 import { InstructorSummary } from '../../../../types/instructor-summary';
 import { TrainingOption } from '../../../../types/training-option';
 import { TrainingSessionCreateRequest } from '../../../../types/training-session';
 
 @Component({
-  imports: [Modal, ReactiveFormsModule],
+  imports: [Modal, ReactiveFormsModule, EmployeeSelector],
   selector: 'app-training-session-create-modal',
   styleUrl: './training-session-create-modal.css',
   templateUrl: './training-session-create-modal.html',
@@ -43,6 +45,7 @@ export class TrainingSessionCreateModal {
   });
 
   protected readonly selectedInstructorIds = signal<Set<string>>(new Set());
+  protected readonly selectedEmployees = signal<EmployeeSelection[]>([]);
 
   constructor() {
     effect(() => {
@@ -77,6 +80,13 @@ export class TrainingSessionCreateModal {
 
   protected get endTime() {
     return this.form.controls.endTime;
+  }
+
+  protected capacityLimit(): number | null {
+    const raw = this.form.controls.capacity.value;
+    if (!raw) return null;
+    const value = Number(raw);
+    return Number.isFinite(value) && value > 0 ? value : null;
   }
 
   protected isInstructorSelected(id: string): boolean {
@@ -123,6 +133,14 @@ export class TrainingSessionCreateModal {
       return;
     }
 
+    const capacity = this.capacityLimit();
+    if (capacity !== null && this.selectedEmployees().length > capacity) {
+      this.submitError.set(
+        `A quantidade de colaboradores selecionados excede a capacidade da turma (${capacity}).`,
+      );
+      return;
+    }
+
     this.saving.set(true);
     this.submitError.set('');
 
@@ -134,6 +152,7 @@ export class TrainingSessionCreateModal {
       ...(value.location.trim() ? { location: value.location.trim() } : {}),
       ...(value.capacity ? { capacity: Number(value.capacity) } : {}),
       instructorIds: Array.from(this.selectedInstructorIds()),
+      employeeIds: this.selectedEmployees().map((employee) => employee.id),
     };
 
     this.trainingSessionsService
@@ -160,6 +179,7 @@ export class TrainingSessionCreateModal {
       capacity: '',
     });
     this.selectedInstructorIds.set(new Set());
+    this.selectedEmployees.set([]);
     this.submitError.set('');
     this.closed.emit();
   }
@@ -232,7 +252,11 @@ export class TrainingSessionCreateModal {
     }
 
     if (error.status === 404) {
-      return backendMessage ?? 'Treinamento ou instrutor não encontrado.';
+      return backendMessage ?? 'Treinamento, instrutor ou colaborador não encontrado.';
+    }
+
+    if (error.status === 409) {
+      return backendMessage ?? 'Não foi possível criar a turma com os dados informados.';
     }
 
     if (error.status === 0 || [502, 503, 504].includes(error.status)) {

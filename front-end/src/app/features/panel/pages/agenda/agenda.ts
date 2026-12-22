@@ -14,9 +14,10 @@ import timeGridPlugin from '@fullcalendar/angular/timegrid';
 import { TrainingSessionsService } from '../../services/training-sessions-service';
 import { TrainingSessionSummary } from '../../types/training-session';
 import { TrainingSessionCreateModal } from './components/training-session-create-modal/training-session-create-modal';
+import { TrainingSessionParticipantsModal } from './components/training-session-participants-modal/training-session-participants-modal';
 
 @Component({
-  imports: [FullCalendarModule, TrainingSessionCreateModal],
+  imports: [FullCalendarModule, TrainingSessionCreateModal, TrainingSessionParticipantsModal],
   selector: 'app-agenda',
   styleUrl: './agenda.css',
   templateUrl: './agenda.html',
@@ -30,6 +31,8 @@ export class Agenda {
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
   protected readonly createModalOpen = signal(false);
+  protected readonly participantsModalOpen = signal(false);
+  protected readonly participantsSession = signal<TrainingSessionSummary | null>(null);
   protected readonly selectedSession = signal<TrainingSessionSummary | null>(null);
 
   protected readonly createInitialDate = signal<string>('');
@@ -75,6 +78,25 @@ export class Agenda {
   protected onSessionCreated(): void {
     this.createModalOpen.set(false);
     this.calendarComponent?.getApi().unselect();
+    this.reload();
+  }
+
+  protected openParticipantsModal(): void {
+    const session = this.selectedSession();
+    if (!session) return;
+    this.participantsSession.set(session);
+    this.participantsModalOpen.set(true);
+  }
+
+  protected closeParticipantsModal(): void {
+    this.participantsModalOpen.set(false);
+    this.participantsSession.set(null);
+  }
+
+  protected onParticipantsUpdated(updated: TrainingSessionSummary): void {
+    this.participantsModalOpen.set(false);
+    this.participantsSession.set(null);
+    this.selectedSession.set(updated);
     this.reload();
   }
 

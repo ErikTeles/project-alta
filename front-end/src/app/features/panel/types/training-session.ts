@@ -1,5 +1,7 @@
 export type TrainingStatus = 'CANCELLED' | 'SCHEDULED' | 'PENDING' | 'EXECUTED';
 
+export type EmployeeTrainingStatus = 'SCHEDULED' | 'CANCELLED' | 'COMPLETED' | 'FAILED';
+
 export interface TrainingRef {
   id: string;
   name: string;
@@ -8,6 +10,13 @@ export interface TrainingRef {
 export interface InstructorRef {
   id: string;
   name: string;
+}
+
+export interface ParticipantRef {
+  employeeId: string;
+  name: string;
+  status: EmployeeTrainingStatus;
+  active: boolean;
 }
 
 export interface TrainingSessionSummary {
@@ -20,6 +29,7 @@ export interface TrainingSessionSummary {
   status: TrainingStatus;
   training: TrainingRef;
   instructors: InstructorRef[];
+  participants: ParticipantRef[];
 }
 
 export interface TrainingSessionCreateRequest {
@@ -31,4 +41,5 @@ export interface TrainingSessionCreateRequest {
   capacity?: number;
   status?: TrainingStatus;
   instructorIds?: string[];
+  employeeIds?: string[];
 }
