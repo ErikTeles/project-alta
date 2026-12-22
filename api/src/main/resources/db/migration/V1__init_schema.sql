@@ -23,9 +23,10 @@
         admission_date date not null,
         termination_date date,
         department_id uuid not null,
+        id uuid not null,
         job_position_id uuid not null,
         user_id uuid not null,
-        primary key (user_id)
+        primary key (id)
     );
 
     create table file (

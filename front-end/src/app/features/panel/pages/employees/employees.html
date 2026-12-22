@@ -4,10 +4,6 @@
     <p>{{ summary().totalEmployees }} pessoas em {{ summary().totalDepartments }} setores</p>
   </div>
   <div class="header-actions">
-    <button type="button" class="btn btn-white" disabled title="Disponível em breve">
-      <i class="ti ti-upload" aria-hidden="true"></i>
-      Importar planilha
-    </button>
     <button type="button" class="btn btn-dark" disabled title="Disponível em breve">
       <i class="ti ti-plus" aria-hidden="true"></i>
       Novo colaborador
@@ -142,7 +138,9 @@
   </div>
 
   <div class="table-foot">
-    <span>Mostrando {{ rangeStart() }}–{{ rangeEnd() }} de {{ totalElements() }} colaboradores</span>
+    <span
+      >Mostrando {{ rangeStart() }}–{{ rangeEnd() }} de {{ totalElements() }} colaboradores</span
+    >
     <div class="pager" aria-label="Paginação">
       <button
         type="button"
