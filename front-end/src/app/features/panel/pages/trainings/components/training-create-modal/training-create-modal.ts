@@ -4,7 +4,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { Modal } from '../../../../components/modal/modal';
 import { TrainingsService } from '../../../../services/trainings-service';
-import { RecordTypeOption } from '../../../../types/record-type-option';
 import { TrainingCreateRequest } from '../../../../types/training-create-request';
 
 @Component({
@@ -22,15 +21,11 @@ export class TrainingCreateModal {
   readonly closed = output<void>();
   readonly created = output<void>();
 
-  protected readonly recordTypes = signal<RecordTypeOption[]>([]);
-  protected readonly optionsLoading = signal(false);
-  protected readonly optionsError = signal(false);
   protected readonly saving = signal(false);
   protected readonly submitError = signal('');
 
   protected readonly form = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
-    recordTypeId: ['', [Validators.required]],
     workload: ['', [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
     validityPeriod: ['', [Validators.min(1), Validators.pattern(/^\d+$/)]],
     description: ['', [Validators.maxLength(2000)]],
@@ -43,14 +38,12 @@ export class TrainingCreateModal {
         untracked(() => {
           this.form.reset({
             name: '',
-            recordTypeId: '',
             workload: '',
             validityPeriod: '',
             description: '',
             active: true,
           });
           this.submitError.set('');
-          this.loadRecordTypes();
         });
       }
     });
@@ -58,10 +51,6 @@ export class TrainingCreateModal {
 
   protected get name() {
     return this.form.controls.name;
-  }
-
-  protected get recordTypeId() {
-    return this.form.controls.recordTypeId;
   }
 
   protected get workload() {
@@ -88,10 +77,6 @@ export class TrainingCreateModal {
     this.close();
   }
 
-  protected retryOptions(): void {
-    this.loadRecordTypes(true);
-  }
-
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -105,7 +90,6 @@ export class TrainingCreateModal {
     const payload: TrainingCreateRequest = {
       name: value.name.trim(),
       workload: Number(value.workload),
-      recordTypeId: value.recordTypeId,
       active: value.active,
       ...(value.validityPeriod ? { validityPeriod: Number(value.validityPeriod) } : {}),
       ...(value.description.trim() ? { description: value.description.trim() } : {}),
@@ -128,7 +112,6 @@ export class TrainingCreateModal {
   private close(): void {
     this.form.reset({
       name: '',
-      recordTypeId: '',
       workload: '',
       validityPeriod: '',
       description: '',
@@ -136,25 +119,6 @@ export class TrainingCreateModal {
     });
     this.submitError.set('');
     this.closed.emit();
-  }
-
-  private loadRecordTypes(force = false): void {
-    if (this.optionsLoading()) return;
-    if (!force && (this.recordTypes().length > 0 || this.optionsError())) return;
-
-    this.optionsLoading.set(true);
-    this.optionsError.set(false);
-
-    this.trainingsService.recordTypes().subscribe({
-      next: (items) => {
-        this.recordTypes.set(items);
-        this.optionsLoading.set(false);
-      },
-      error: () => {
-        this.optionsError.set(true);
-        this.optionsLoading.set(false);
-      },
-    });
   }
 
   private messageFor(error: HttpErrorResponse): string {
@@ -165,7 +129,7 @@ export class TrainingCreateModal {
     }
 
     if (error.status === 404) {
-      return backendMessage ?? 'Tipo de registro não encontrado.';
+      return backendMessage ?? 'Recurso não encontrado.';
     }
 
     if (error.status === 409) {

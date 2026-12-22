@@ -158,11 +158,6 @@
   overflow-wrap: anywhere;
 }
 
-.training-type {
-  font-size: 13px;
-  color: #8a8a86;
-}
-
 .training-meta {
   display: flex;
   gap: 10px;

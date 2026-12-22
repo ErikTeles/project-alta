@@ -1,7 +1,5 @@
 package br.com.alta.api.domain.training;
 
-import br.com.alta.api.domain.occupationalrecords.RecordType;
-import br.com.alta.api.domain.occupationalrecords.RecordTypeRepository;
 import br.com.alta.api.infra.exception.ConstraintException;
 import br.com.alta.api.infra.exception.DataIntegrityException;
 import br.com.alta.api.infra.exception.ObjectNotFoundException;
@@ -19,7 +17,6 @@ public class TrainingService {
 
     private final TrainingRepository trainingRepository;
     private final TrainingSessionRepository trainingSessionRepository;
-    private final RecordTypeRepository recordTypeRepository;
     private final TrainingMapper trainingMapper;
 
     @Transactional(readOnly = true)
@@ -42,9 +39,7 @@ public class TrainingService {
             throw new ConstraintException("Já existe um treinamento com esse nome.");
         }
 
-        RecordType recordType = findRecordTypeById(dto.recordTypeId());
         Training training = trainingMapper.toEntity(dto);
-        training.setRecordType(recordType);
 
         return trainingRepository.save(training);
     }
@@ -57,9 +52,7 @@ public class TrainingService {
             throw new ConstraintException("Já existe um treinamento com esse nome.");
         }
 
-        RecordType recordType = findRecordTypeById(dto.recordTypeId());
         trainingMapper.updateEntity(dto, training);
-        training.setRecordType(recordType);
 
         return trainingRepository.save(training);
     }
@@ -78,10 +71,5 @@ public class TrainingService {
         } catch (DataIntegrityViolationException e) {
             throw new DataIntegrityException("Não foi possível excluir o treinamento porque ele foi vinculado a uma sessão durante uma operação concorrente.", e);
         }
-    }
-
-    private RecordType findRecordTypeById(UUID id) {
-        return recordTypeRepository.findById(id)
-                .orElseThrow(() -> new ObjectNotFoundException("Tipo de registro com ID " + id + " não encontrado."));
     }
 }

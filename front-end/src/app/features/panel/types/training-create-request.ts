@@ -4,5 +4,4 @@ export interface TrainingCreateRequest {
   workload: number;
   validityPeriod?: number;
   active?: boolean;
-  recordTypeId: string;
 }

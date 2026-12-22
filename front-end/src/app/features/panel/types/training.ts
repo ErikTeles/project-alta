@@ -5,6 +5,4 @@ export interface TrainingResponse {
   workload: number;
   validityPeriod: number | null;
   active: boolean;
-  recordTypeId: string;
-  recordTypeName: string;
 }
