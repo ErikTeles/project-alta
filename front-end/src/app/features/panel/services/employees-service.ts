@@ -4,18 +4,18 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { DepartmentOption } from '../types/department-option';
 import { EmployeeCreateRequest } from '../types/employee-create-request';
-import { EmployeeListParams, EmployeeListResponse } from '../types/employee-list';
+import { EmployeeListParams, EmployeeListSummary, EmployeePageResponse } from '../types/employee-list';
 
 @Service()
 export class EmployeesService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
 
-  list(params: EmployeeListParams): Observable<EmployeeListResponse> {
+  list(params: EmployeeListParams): Observable<EmployeePageResponse> {
     let httpParams = new HttpParams()
       .set('page', params.page ?? 0)
       .set('size', params.size ?? 20)
-      .set('sort', params.sort ?? 'name');
+      .set('sort', params.sort ?? 'name,asc');
 
     if (params.q) {
       httpParams = httpParams.set('q', params.q);
@@ -27,9 +27,13 @@ export class EmployeesService {
       httpParams = httpParams.set('situation', params.situation);
     }
 
-    return this.http.get<EmployeeListResponse>(`${this.apiUrl}/employees`, {
+    return this.http.get<EmployeePageResponse>(`${this.apiUrl}/employees`, {
       params: httpParams,
     });
+  }
+
+  summary(): Observable<EmployeeListSummary> {
+    return this.http.get<EmployeeListSummary>(`${this.apiUrl}/employees/summary`);
   }
 
   departments(): Observable<DepartmentOption[]> {

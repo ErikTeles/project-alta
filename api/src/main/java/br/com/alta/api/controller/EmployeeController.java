@@ -5,6 +5,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -23,21 +27,25 @@ public class EmployeeController {
     private final EmployeeMapper employeeMapper;
 
     @GetMapping
-    @Operation(summary = "Listar funcionários", description = "Retorna a página de funcionários com filtros de busca, setor e situação.")
-    public ResponseEntity<EmployeeListResponseDTO> findAll(
+    @Operation(summary = "Listar funcionários", description = "Retorna uma página de funcionários com filtros de busca, setor e situação.")
+    public ResponseEntity<Page<EmployeeSummaryDTO>> findAll(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) UUID departmentId,
             @RequestParam(required = false) UUID userId,
             @RequestParam(required = false) UUID jobPositionId,
             @RequestParam(defaultValue = "true") boolean active,
             @RequestParam(required = false) EmployeeSituation situation,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "name") String sort
+            @ParameterObject @PageableDefault(size = 20, sort = "name") Pageable pageable
     ) {
         return ResponseEntity.ok(employeeService.findPage(
-                q, departmentId, userId, jobPositionId, active, situation, page, size, sort
+                q, departmentId, userId, jobPositionId, active, situation, pageable
         ));
+    }
+
+    @GetMapping("/summary")
+    @Operation(summary = "Resumo de funcionários", description = "Retorna contagens gerais para o cabeçalho da listagem.")
+    public ResponseEntity<EmployeeListSummaryDTO> summary() {
+        return ResponseEntity.ok(employeeService.summary());
     }
 
     @GetMapping("/{id}")

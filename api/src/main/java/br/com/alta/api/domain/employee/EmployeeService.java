@@ -14,6 +14,11 @@ import br.com.alta.api.domain.user.UserService;
 import br.com.alta.api.infra.exception.ConstraintException;
 import br.com.alta.api.infra.exception.ObjectNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +39,7 @@ public class EmployeeService {
     private static final int WARN_WINDOW_DAYS = 30;
     private static final int DEFAULT_PAGE_SIZE = 20;
     private static final int MAX_PAGE_SIZE = 100;
+    private static final Set<String> ALLOWED_SORTS = Set.of("name", "nextDue", "department");
 
     private final EmployeeRepository employeeRepository;
     private final UserService userService;
@@ -54,25 +60,26 @@ public class EmployeeService {
      * agregação para o banco com uma subquery de MIN(expiration_date) sem mudar o contrato.</p>
      */
     @Transactional(readOnly = true)
-    public EmployeeListResponseDTO findPage(
+    public Page<EmployeeSummaryDTO> findPage(
             String q,
             UUID departmentId,
             UUID userId,
             UUID jobPositionId,
             Boolean active,
             EmployeeSituation situation,
-            int page,
-            int size,
-            String sort
+            Pageable pageable
     ) {
+        Pageable safePageable = sanitizePageable(pageable);
+
         List<Employee> employees = employeeRepository.search(
                 active,
                 departmentId,
                 userId,
                 jobPositionId,
                 namePattern(q),
-                cpfPattern(q)
-        );
+                cpfPattern(q),
+                Pageable.unpaged()
+        ).getContent();
 
         Map<UUID, List<EmployeeTraining>> trainingsByUser = trainingsByUser(employees);
         LocalDate today = LocalDate.now();
@@ -80,24 +87,22 @@ public class EmployeeService {
         List<EmployeeSummaryDTO> summaries = employees.stream()
                 .map(employee -> toSummary(employee, trainingsByUser.getOrDefault(employee.getUser().getId(), List.of()), today))
                 .filter(summary -> situation == null || summary.situation() == situation)
-                .sorted(comparator(sort))
+                .sorted(comparator(sortKey(safePageable)))
                 .toList();
 
-        int safeSize = size <= 0 ? DEFAULT_PAGE_SIZE : Math.min(size, MAX_PAGE_SIZE);
-        int safePage = Math.max(page, 0);
         int totalElements = summaries.size();
-        int totalPages = (int) Math.ceil((double) totalElements / safeSize);
-        int fromIndex = Math.min(safePage * safeSize, totalElements);
-        int toIndex = Math.min(fromIndex + safeSize, totalElements);
+        int page = safePageable.getPageNumber();
+        int size = safePageable.getPageSize();
+        int fromIndex = Math.min(page * size, totalElements);
+        int toIndex = Math.min(fromIndex + size, totalElements);
 
         List<EmployeeSummaryDTO> content = new ArrayList<>(summaries.subList(fromIndex, toIndex));
-
-        return new EmployeeListResponseDTO(content, safePage, safeSize, totalElements, totalPages, summary());
+        return new PageImpl<>(content, safePageable, totalElements);
     }
 
     @Transactional(readOnly = true)
-    public EmployeeListResponseDTO.Summary summary() {
-        return new EmployeeListResponseDTO.Summary(
+    public EmployeeListSummaryDTO summary() {
+        return new EmployeeListSummaryDTO(
                 employeeRepository.countByActiveTrue(),
                 employeeRepository.countDistinctDepartmentsByActiveTrue()
         );
@@ -217,6 +222,31 @@ public class EmployeeService {
         }
 
         employeeRepository.delete(employee);
+    }
+
+    private Pageable sanitizePageable(Pageable pageable) {
+        Sort safeSort = Sort.unsorted();
+        for (Sort.Order order : pageable.getSort()) {
+            if (ALLOWED_SORTS.contains(order.getProperty())) {
+                safeSort = safeSort.and(Sort.by(order.getDirection(), order.getProperty()));
+            }
+        }
+
+        if (safeSort.isUnsorted()) {
+            safeSort = Sort.by(Sort.Direction.ASC, "name");
+        }
+
+        int size = pageable.getPageSize() <= 0 ? DEFAULT_PAGE_SIZE : Math.min(pageable.getPageSize(), MAX_PAGE_SIZE);
+        int page = Math.max(pageable.getPageNumber(), 0);
+        return PageRequest.of(page, size, safeSort);
+    }
+
+    private String sortKey(Pageable pageable) {
+        Sort.Order order = pageable.getSort().stream().findFirst().orElse(null);
+        if (order == null) {
+            return "name";
+        }
+        return order.getProperty();
     }
 
     private Map<UUID, List<EmployeeTraining>> trainingsByUser(List<Employee> employees) {
