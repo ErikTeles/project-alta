@@ -6,7 +6,9 @@ import br.com.alta.api.domain.jobPosition.JobPosition;
 import br.com.alta.api.domain.jobPosition.JobPositionRepository;
 import br.com.alta.api.domain.occupationalrecords.OccupationalRecordRepository;
 import br.com.alta.api.domain.schelude.ScheduleEntryRepository;
+import br.com.alta.api.domain.training.EmployeeTraining;
 import br.com.alta.api.domain.training.EmployeeTrainingRepository;
+import br.com.alta.api.domain.training.EmployeeTrainingStatus;
 import br.com.alta.api.domain.user.User;
 import br.com.alta.api.domain.user.UserService;
 import br.com.alta.api.infra.exception.ConstraintException;
@@ -16,12 +18,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class EmployeeService {
+    private static final int WARN_WINDOW_DAYS = 30;
+    private static final int DEFAULT_PAGE_SIZE = 20;
+    private static final int MAX_PAGE_SIZE = 100;
+
     private final EmployeeRepository employeeRepository;
     private final UserService userService;
     private final EmployeeMapper employeeMapper;
@@ -31,21 +44,63 @@ public class EmployeeService {
     private final EmployeeTrainingRepository employeeTrainingRepository;
     private final OccupationalRecordRepository occupationalRecordRepository;
 
+    /**
+     * Listagem paginada da tela de colaboradores.
+     *
+     * <p>A paginação é feita em memória de propósito: a situação depende de um agregado por pessoa
+     * (treinamentos de todos os registros de vínculo do usuário, ver {@link #latestTrainings}), e o
+     * filtro por situação precisa acontecer depois do cálculo. Com o volume atual (centenas de
+     * colaboradores) são duas consultas por requisição; se o volume crescer, o caminho é levar a
+     * agregação para o banco com uma subquery de MIN(expiration_date) sem mudar o contrato.</p>
+     */
     @Transactional(readOnly = true)
-    public List<Employee> findAll(Boolean active, UUID userId, UUID departmentId, UUID jobPositionId) {
-        if (userId != null) {
-            return employeeRepository.findAllByUserId(userId);
-        }
-        if (departmentId != null) {
-            return employeeRepository.findAllByDepartmentId(departmentId);
-        }
-        if (jobPositionId != null) {
-            return employeeRepository.findAllByJobPositionId(jobPositionId);
-        }
-        if (active != null) {
-            return employeeRepository.findAllByActive(active);
-        }
-        return employeeRepository.findAll();
+    public EmployeeListResponseDTO findPage(
+            String q,
+            UUID departmentId,
+            UUID userId,
+            UUID jobPositionId,
+            Boolean active,
+            EmployeeSituation situation,
+            int page,
+            int size,
+            String sort
+    ) {
+        List<Employee> employees = employeeRepository.search(
+                active,
+                departmentId,
+                userId,
+                jobPositionId,
+                namePattern(q),
+                cpfPattern(q)
+        );
+
+        Map<UUID, List<EmployeeTraining>> trainingsByUser = trainingsByUser(employees);
+        LocalDate today = LocalDate.now();
+
+        List<EmployeeSummaryDTO> summaries = employees.stream()
+                .map(employee -> toSummary(employee, trainingsByUser.getOrDefault(employee.getUser().getId(), List.of()), today))
+                .filter(summary -> situation == null || summary.situation() == situation)
+                .sorted(comparator(sort))
+                .toList();
+
+        int safeSize = size <= 0 ? DEFAULT_PAGE_SIZE : Math.min(size, MAX_PAGE_SIZE);
+        int safePage = Math.max(page, 0);
+        int totalElements = summaries.size();
+        int totalPages = (int) Math.ceil((double) totalElements / safeSize);
+        int fromIndex = Math.min(safePage * safeSize, totalElements);
+        int toIndex = Math.min(fromIndex + safeSize, totalElements);
+
+        List<EmployeeSummaryDTO> content = new ArrayList<>(summaries.subList(fromIndex, toIndex));
+
+        return new EmployeeListResponseDTO(content, safePage, safeSize, totalElements, totalPages, summary());
+    }
+
+    @Transactional(readOnly = true)
+    public EmployeeListResponseDTO.Summary summary() {
+        return new EmployeeListResponseDTO.Summary(
+                employeeRepository.countByActiveTrue(),
+                employeeRepository.countDistinctDepartmentsByActiveTrue()
+        );
     }
 
     @Transactional(readOnly = true)
@@ -162,5 +217,126 @@ public class EmployeeService {
         }
 
         employeeRepository.delete(employee);
+    }
+
+    private Map<UUID, List<EmployeeTraining>> trainingsByUser(List<Employee> employees) {
+        Set<UUID> userIds = employees.stream()
+                .map(employee -> employee.getUser().getId())
+                .collect(Collectors.toSet());
+
+        if (userIds.isEmpty()) {
+            return Map.of();
+        }
+
+        return employeeTrainingRepository.findAllByUserIds(userIds).stream()
+                .collect(Collectors.groupingBy(training -> training.getEmployee().getUser().getId()));
+    }
+
+    private EmployeeSummaryDTO toSummary(Employee employee, List<EmployeeTraining> trainings, LocalDate today) {
+        List<EmployeeTrainingSummaryDTO> trainingSummaries = latestTrainings(trainings);
+        LocalDate nextDueDate = trainingSummaries.isEmpty() ? null : trainingSummaries.getFirst().expirationDate();
+        String nextDueTrainingName = trainingSummaries.isEmpty() ? null : trainingSummaries.getFirst().name();
+
+        return new EmployeeSummaryDTO(
+                employee.getId(),
+                employee.getUser().getId(),
+                employee.getUser().getName(),
+                maskCpf(employee.getUser().getCpf()),
+                new EmployeeSummaryDTO.DepartmentRef(employee.getDepartment().getId(), employee.getDepartment().getName()),
+                new EmployeeSummaryDTO.JobPositionRef(employee.getJobPosition().getId(), employee.getJobPosition().getName()),
+                trainingSummaries,
+                nextDueDate,
+                nextDueTrainingName,
+                situation(nextDueDate, today)
+        );
+    }
+
+    /**
+     * Mantém apenas treinamentos concluídos com validade, deduplicados por treinamento
+     * (o colaborador pode ter o mesmo treinamento em registros de vínculo diferentes),
+     * preservando a maior data de expiração. Ordena pelo vencimento mais próximo.
+     */
+    private List<EmployeeTrainingSummaryDTO> latestTrainings(List<EmployeeTraining> trainings) {
+        Map<UUID, EmployeeTraining> latest = new LinkedHashMap<>();
+
+        for (EmployeeTraining training : trainings) {
+            if (training.getStatus() != EmployeeTrainingStatus.COMPLETED || training.getExpirationDate() == null) {
+                continue;
+            }
+
+            UUID trainingId = training.getTrainingSession().getTraining().getId();
+            EmployeeTraining current = latest.get(trainingId);
+
+            if (current == null || training.getExpirationDate().isAfter(current.getExpirationDate())) {
+                latest.put(trainingId, training);
+            }
+        }
+
+        return latest.values().stream()
+                .sorted(Comparator.comparing(EmployeeTraining::getExpirationDate))
+                .map(training -> new EmployeeTrainingSummaryDTO(
+                        training.getTrainingSession().getTraining().getId(),
+                        training.getTrainingSession().getTraining().getName(),
+                        training.getExpirationDate(),
+                        training.getStatus()))
+                .toList();
+    }
+
+    private EmployeeSituation situation(LocalDate nextDueDate, LocalDate today) {
+        if (nextDueDate == null) {
+            return EmployeeSituation.NONE;
+        }
+        if (nextDueDate.isBefore(today)) {
+            return EmployeeSituation.DANGER;
+        }
+        if (!nextDueDate.isAfter(today.plusDays(WARN_WINDOW_DAYS))) {
+            return EmployeeSituation.WARN;
+        }
+        return EmployeeSituation.OK;
+    }
+
+    private String maskCpf(String cpf) {
+        if (cpf == null || cpf.length() != 11) {
+            return cpf;
+        }
+        return "***." + cpf.substring(3, 6) + "." + cpf.substring(6, 9) + "-**";
+    }
+
+    private String namePattern(String q) {
+        if (q == null || q.isBlank()) {
+            return null;
+        }
+        return "%" + q.trim().toLowerCase(Locale.ROOT) + "%";
+    }
+
+    private String cpfPattern(String q) {
+        if (q == null) {
+            return null;
+        }
+        String digits = q.replaceAll("\\D", "");
+        if (digits.isEmpty()) {
+            return null;
+        }
+        return "%" + digits + "%";
+    }
+
+    private Comparator<EmployeeSummaryDTO> comparator(String sort) {
+        Comparator<EmployeeSummaryDTO> byName = Comparator.comparing(
+                summary -> summary.name() == null ? "" : summary.name().toLowerCase(Locale.ROOT));
+
+        if ("nextDue".equalsIgnoreCase(sort)) {
+            return Comparator.comparing(
+                            EmployeeSummaryDTO::nextDueDate,
+                            Comparator.nullsLast(Comparator.naturalOrder()))
+                    .thenComparing(byName);
+        }
+
+        if ("department".equalsIgnoreCase(sort)) {
+            return Comparator.comparing(
+                            (EmployeeSummaryDTO summary) -> summary.department().name().toLowerCase(Locale.ROOT))
+                    .thenComparing(byName);
+        }
+
+        return byName;
     }
 }

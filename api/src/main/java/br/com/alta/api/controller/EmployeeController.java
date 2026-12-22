@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -24,19 +23,21 @@ public class EmployeeController {
     private final EmployeeMapper employeeMapper;
 
     @GetMapping
-    @Operation(summary = "Listar funcionários", description = "Retorna os registros de funcionários com filtros opcionais.")
-    public ResponseEntity<List<EmployeeResponseDTO>> findAll(
-            @RequestParam(required = false) Boolean active,
-            @RequestParam(required = false) UUID userId,
+    @Operation(summary = "Listar funcionários", description = "Retorna a página de funcionários com filtros de busca, setor e situação.")
+    public ResponseEntity<EmployeeListResponseDTO> findAll(
+            @RequestParam(required = false) String q,
             @RequestParam(required = false) UUID departmentId,
-            @RequestParam(required = false) UUID jobPositionId
+            @RequestParam(required = false) UUID userId,
+            @RequestParam(required = false) UUID jobPositionId,
+            @RequestParam(defaultValue = "true") boolean active,
+            @RequestParam(required = false) EmployeeSituation situation,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sort
     ) {
-        return ResponseEntity.ok(
-                employeeService.findAll(active, userId, departmentId, jobPositionId)
-                        .stream()
-                        .map(employeeMapper::toResponseDTO)
-                        .toList()
-        );
+        return ResponseEntity.ok(employeeService.findPage(
+                q, departmentId, userId, jobPositionId, active, situation, page, size, sort
+        ));
     }
 
     @GetMapping("/{id}")

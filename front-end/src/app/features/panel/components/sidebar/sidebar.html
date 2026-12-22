@@ -1,4 +1,11 @@
-<aside class="sidebar">
+﻿<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-mark">
+      <img src="logo-alta.png" alt="ALTA" />
+    </span>
+    <img class="brand-word" src="logo-alta-nome.png" alt="ALTA" />
+  </div>
+
   <div class="nav-group">
     <span class="nav-title">Gestão</span>
 
@@ -6,9 +13,10 @@
       <ul class="links-list">
         @for (item of managementItems; track item.link) {
           <li>
-            <a class="link-pill" [routerLink]="item.link" routerLinkActive="active">{{
-              item.label
-            }}</a>
+            <a class="link-pill" [routerLink]="item.link" routerLinkActive="active">
+              <i class="ti" [class]="'ti ' + item.icon" aria-hidden="true"></i>
+              <span>{{ item.label }}</span>
+            </a>
           </li>
         }
       </ul>
@@ -22,12 +30,22 @@
       <ul class="links-list">
         @for (item of registrationItems; track item.link) {
           <li>
-            <a class="link-pill" [routerLink]="item.link" routerLinkActive="active">{{
-              item.label
-            }}</a>
+            <a class="link-pill" [routerLink]="item.link" routerLinkActive="active">
+              <i class="ti" [class]="'ti ' + item.icon" aria-hidden="true"></i>
+              <span>{{ item.label }}</span>
+            </a>
           </li>
         }
       </ul>
     </nav>
+  </div>
+
+  <div class="profile">
+    <div class="avatar">MA</div>
+    <div class="profile-meta">
+      <div class="profile-name">Mariana Costa</div>
+      <div class="profile-role">Gestora de SST</div>
+    </div>
+    <i class="ti ti-selector profile-caret" aria-hidden="true"></i>
   </div>
 </aside>
