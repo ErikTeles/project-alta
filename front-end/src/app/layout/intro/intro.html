@@ -1,0 +1,36 @@
+@if (visible()) {
+  <div
+    class="intro"
+    [class.is-closing]="closing()"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Abertura ALTA"
+    (keydown.escape)="close()"
+  >
+    <div class="intro__content">
+      <p class="intro__brand">ALTA</p>
+
+      <div class="intro__video-frame">
+        <video
+          class="intro__video"
+          src="/assets/video-alta.mp4"
+          autoplay
+          muted
+          playsinline
+          preload="auto"
+          (timeupdate)="onTimeUpdate($event)"
+          (ended)="close()"
+          (error)="close()"
+        ></video>
+      </div>
+
+      <p class="intro__tagline">Treinamento certo, hora certa.</p>
+    </div>
+
+    <div class="intro__progress" aria-hidden="true">
+      <span class="intro__progress-bar" [style.width.%]="progress()"></span>
+    </div>
+
+    <button #skip type="button" class="intro__skip" (click)="close()">Pular introdução</button>
+  </div>
+}

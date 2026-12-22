@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { Navbar } from '../../layout/navbar/navbar';
 import { Footer } from '../../layout/footer/footer';
+import { Intro } from '../../layout/intro/intro';
 import { Hero } from './sections/hero/hero';
 import { ProblemSolution } from './sections/problem-solution/problem-solution';
 import { Features } from './sections/features/features';
@@ -16,6 +17,7 @@ import { Cta } from './sections/cta/cta';
   imports: [
     Navbar,
     Footer,
+    Intro,
     Hero,
     ProblemSolution,
     Features,

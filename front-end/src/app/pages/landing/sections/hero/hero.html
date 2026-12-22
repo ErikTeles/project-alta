@@ -14,58 +14,6 @@
         WhatsApp e e-mail, confirme presenças e reagende quando precisar.
       </p>
     </div>
-
-    <figure class="hero__media">
-      <div class="hero__video-frame">
-        <video
-          #video
-          class="hero__video"
-          muted
-          loop
-          playsinline
-          preload="metadata"
-          aria-label="Vídeo de apresentação do ALTA"
-          (play)="playing.set(true)"
-          (pause)="playing.set(false)"
-        >
-          <source src="/assets/video-alta.mp4" type="video/mp4" />
-          Seu navegador não suporta vídeo HTML5.
-        </video>
-
-        <button
-          type="button"
-          class="hero__video-toggle"
-          [attr.aria-label]="playing() ? 'Pausar vídeo' : 'Reproduzir vídeo'"
-          [attr.aria-pressed]="playing()"
-          (click)="togglePlayback()"
-        >
-          @if (playing()) {
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                d="M9 6v12M15 6v12"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-            </svg>
-          } @else {
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path d="M8 5.5 19 12 8 18.5v-13Z" fill="currentColor" />
-            </svg>
-          }
-        </button>
-      </div>
-    </figure>
   </div>
 
   <div class="hero__mockup container">
