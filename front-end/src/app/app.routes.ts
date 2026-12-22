@@ -7,6 +7,7 @@ import { SignIn } from './features/auth/sign-in/sign-in';
 import { Employees } from './features/panel/pages/employees/employees';
 import { Instructors } from './features/panel/pages/instructors/instructors';
 import { Agenda } from './features/panel/pages/agenda/agenda';
+import { Trainings } from './features/panel/pages/trainings/trainings';
 
 export const routes: Routes = [
   {
@@ -39,6 +40,10 @@ export const routes: Routes = [
       {
         path: 'instrutores',
         component: Instructors,
+      },
+      {
+        path: 'treinamentos',
+        component: Trainings,
       },
       {
         path: '**',

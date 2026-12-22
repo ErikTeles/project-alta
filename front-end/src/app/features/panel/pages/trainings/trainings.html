@@ -1,0 +1,106 @@
+<header class="page-header">
+  <div>
+    <h1>Treinamentos</h1>
+    <p>{{ totalElements() }} {{ totalElements() === 1 ? 'treinamento' : 'treinamentos' }}</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-dark" (click)="openCreateModal()">
+      <i class="ti ti-plus" aria-hidden="true"></i>
+      Novo treinamento
+    </button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="card-head">
+    <div class="toolbar">
+      <label class="search" aria-label="Buscar treinamento">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input
+          type="text"
+          placeholder="Buscar por nome"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </label>
+
+      <label class="status-filter" aria-label="Filtrar por status">
+        <select [value]="status()" (change)="onStatusChange($event)">
+          <option value="ALL">Todos os status</option>
+          <option value="ACTIVE">Ativos</option>
+          <option value="INACTIVE">Inativos</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="trainings-grid">
+      @for (item of skeletonCards; track item) {
+        <article class="training-card skeleton-card" aria-hidden="true">
+          <div class="skeleton-top">
+            <span class="skeleton w-lg"></span>
+            <span class="skeleton badge-skeleton"></span>
+          </div>
+          <span class="skeleton w-md"></span>
+          <span class="skeleton w-sm"></span>
+        </article>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="empty-state">
+      Não foi possível carregar os treinamentos.
+      <button type="button" class="link-btn" (click)="retry()">Tentar novamente</button>
+    </div>
+  } @else if (trainings().length === 0) {
+    <div class="empty-state">Nenhum treinamento cadastrado.</div>
+  } @else if (visibleTrainings().length === 0) {
+    <div class="empty-state">
+      Nenhum treinamento encontrado para os filtros informados.
+      <button type="button" class="link-btn" (click)="clearFilters()">Limpar filtros</button>
+    </div>
+  } @else {
+    <div class="trainings-grid">
+      @for (training of visibleTrainings(); track training.id) {
+        <article class="training-card">
+          <div class="training-top">
+            <h2 class="training-name">{{ training.name }}</h2>
+            <span class="badge" [class.b-active]="training.active" [class.b-inactive]="!training.active">
+              {{ training.active ? 'Ativo' : 'Inativo' }}
+            </span>
+          </div>
+
+          <div class="training-type">{{ training.recordTypeName }}</div>
+
+          <div class="training-meta">
+            <div class="meta-item">
+              <span>Carga horária</span>
+              <b>{{ training.workload }} h</b>
+            </div>
+            <div class="meta-item">
+              <span>Validade</span>
+              <b>{{ training.validityPeriod ? training.validityPeriod + ' meses' : '—' }}</b>
+            </div>
+          </div>
+
+          @if (training.description) {
+            <p class="training-description">{{ training.description }}</p>
+          }
+        </article>
+      }
+    </div>
+  }
+
+  <div class="table-foot">
+    <span>
+      Mostrando {{ visibleTrainings().length }} de {{ totalElements() }}
+      {{ totalElements() === 1 ? 'treinamento' : 'treinamentos' }}
+    </span>
+  </div>
+</section>
+
+<app-training-create-modal
+  [open]="createModalOpen()"
+  (closed)="closeCreateModal()"
+  (created)="onTrainingCreated()"
+/>
