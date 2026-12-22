@@ -3,13 +3,24 @@
   overflow: hidden;
   padding-top: var(--padding-xxl);
   padding-bottom: var(--padding-xl);
-  background-color: var(--ink);
+  background-color: #000;
   background-image:
     radial-gradient(70rem 44rem at 88% -12%, rgba(255, 255, 255, 0.06), transparent 62%),
     radial-gradient(56rem 44rem at -6% 8%, rgba(137, 243, 54, 0.14), transparent 60%),
     linear-gradient(180deg, var(--section-dark) 0%, var(--ink) 82%);
   color: var(--text-on-dark);
   scroll-margin-top: var(--padding-xxl);
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/assets/img/body_main_foto_colaboradores.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.1;
+  pointer-events: none;
 }
 
 .hero__glow {
@@ -39,6 +50,7 @@
 
 .hero__inner {
   position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
@@ -92,6 +104,7 @@
 
 .hero__mockup {
   position: relative;
+  z-index: 1;
 }
 
 .hero__mockup-frame {
