@@ -15,7 +15,9 @@ export interface InstructorRef {
 export interface ParticipantRef {
   employeeId: string;
   name: string;
+  departmentName: string;
   status: EmployeeTrainingStatus;
+  attendanceAt: string | null;
   active: boolean;
 }
 

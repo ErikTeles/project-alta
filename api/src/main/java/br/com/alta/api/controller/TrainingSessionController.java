@@ -1,5 +1,6 @@
 package br.com.alta.api.controller;
 
+import br.com.alta.api.domain.training.ParticipantAttendanceRequestDTO;
 import br.com.alta.api.domain.training.TrainingSessionCreateRequestDTO;
 import br.com.alta.api.domain.training.TrainingSessionParticipantsRequestDTO;
 import br.com.alta.api.domain.training.TrainingSessionService;
@@ -61,6 +62,25 @@ public class TrainingSessionController {
                 .toUri();
 
         return ResponseEntity.created(location).body(created);
+    }
+
+    @PutMapping("/{id}/participants/{employeeId}/attendance")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
+    @Operation(summary = "Registrar presença", description = "Marca um participante da turma como presente ou ausente.")
+    public ResponseEntity<TrainingSessionSummaryDTO> updateAttendance(
+            @PathVariable UUID id,
+            @PathVariable UUID employeeId,
+            @RequestBody @Valid ParticipantAttendanceRequestDTO dto
+    ) {
+        return ResponseEntity.ok(trainingSessionService.updateAttendance(
+                id, employeeId, Boolean.TRUE.equals(dto.present())));
+    }
+
+    @PostMapping("/{id}/close")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
+    @Operation(summary = "Encerrar turma", description = "Encerra a turma, consolida as presenças e atualiza as validades dos presentes.")
+    public ResponseEntity<TrainingSessionSummaryDTO> close(@PathVariable UUID id) {
+        return ResponseEntity.ok(trainingSessionService.close(id));
     }
 
     @PutMapping("/{id}/employees")

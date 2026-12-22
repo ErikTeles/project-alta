@@ -26,7 +26,9 @@ public class TrainingSessionMapper {
                 .map(participant -> new TrainingSessionSummaryDTO.ParticipantRef(
                         participant.getEmployee().getId(),
                         participant.getEmployee().getUser().getName(),
+                        participant.getEmployee().getDepartment().getName(),
                         participant.getStatus(),
+                        participant.getCompletionDate(),
                         participant.getEmployee().isActive()))
                 .toList();
 

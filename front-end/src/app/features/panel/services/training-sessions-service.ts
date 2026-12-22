@@ -25,6 +25,24 @@ export class TrainingSessionsService {
     return this.http.post<TrainingSessionSummary>(`${this.apiUrl}/training-sessions`, payload);
   }
 
+  updateAttendance(
+    id: string,
+    employeeId: string,
+    present: boolean,
+  ): Observable<TrainingSessionSummary> {
+    return this.http.put<TrainingSessionSummary>(
+      `${this.apiUrl}/training-sessions/${id}/participants/${employeeId}/attendance`,
+      { present },
+    );
+  }
+
+  close(id: string): Observable<TrainingSessionSummary> {
+    return this.http.post<TrainingSessionSummary>(
+      `${this.apiUrl}/training-sessions/${id}/close`,
+      {},
+    );
+  }
+
   updateParticipants(id: string, employeeIds: string[]): Observable<TrainingSessionSummary> {
     return this.http.put<TrainingSessionSummary>(
       `${this.apiUrl}/training-sessions/${id}/employees`,

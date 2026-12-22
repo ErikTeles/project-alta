@@ -1,1 +1,155 @@
-<p>dashboard works!</p>
+<header class="page-header">
+  <div>
+    <h1>{{ greeting() }}, {{ userName() }}</h1>
+    <p>{{ weekLabel() }}</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn btn-dark" routerLink="/painel/agenda">
+      <i class="ti ti-plus" aria-hidden="true"></i>
+      Nova turma
+    </a>
+  </div>
+</header>
+
+<section class="kpis">
+  <article class="card kpi">
+    <div class="kpi-top">
+      Turmas na semana
+      <span class="icon-sm"><i class="ti ti-calendar" aria-hidden="true"></i></span>
+    </div>
+    <div>
+      <div class="kpi-value">{{ weekSessions().length }}</div>
+      <div class="kpi-foot">
+        {{ weekSessions().length === 1 ? 'turma agendada' : 'turmas agendadas' }}
+      </div>
+    </div>
+  </article>
+
+  <article class="card kpi">
+    <div class="kpi-top">
+      Taxa de presença
+      <span class="icon-sm"><i class="ti ti-user-check" aria-hidden="true"></i></span>
+    </div>
+    <div>
+      <div class="kpi-value">
+        @if (!attendanceLoading() && !attendanceError() && attendance()?.rate !== null && attendance()?.rate !== undefined) {
+          {{ attendance()!.rate }}<small>%</small>
+        } @else {
+          —
+        }
+      </div>
+      <div class="kpi-foot">
+        @if (attendanceDelta() !== null) {
+          <span class="badge" [class.b-ok]="attendanceDelta()! >= 0" [class.b-danger]="attendanceDelta()! < 0">
+            {{ attendanceDelta()! >= 0 ? '↑' : '↓' }} {{ attendanceDeltaAbsolute() }}%
+          </span>
+        }
+        @if (attendanceError()) {
+          <button type="button" class="link-btn" (click)="retryAttendance()">Tentar novamente</button>
+        } @else {
+          últimos 30 dias
+        }
+      </div>
+    </div>
+  </article>
+
+  <article class="card kpi warn">
+    <div class="kpi-top">
+      Vencem em 30 dias
+      <span class="icon-sm"><i class="ti ti-alert-triangle" aria-hidden="true"></i></span>
+    </div>
+    <div>
+      <div class="kpi-value">{{ warnCount() }}</div>
+      <div class="kpi-foot">
+        <span class="badge">{{ dangerCount() }} vencidos</span>precisam de turma
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="grid">
+  <article class="card agenda-card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Agenda da semana</div>
+        <div class="card-sub">{{ weekRangeLabel() }}</div>
+      </div>
+      <a class="link" routerLink="/painel/agenda">
+        Ver agenda
+        <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    @if (sessionsLoading()) {
+      <div class="state-box">Carregando agenda...</div>
+    } @else if (sessionsError()) {
+      <div class="state-box">
+        Não foi possível carregar a agenda.
+        <button type="button" class="link-btn" (click)="retrySessions()">Tentar novamente</button>
+      </div>
+    } @else {
+      <div class="week-grid">
+        @for (day of weekDays(); track day.date) {
+          <div class="day-column">
+            <div class="day-label" [class.today]="day.isToday">
+              <span>{{ day.label }}</span>
+            </div>
+            <div class="day-events">
+              @for (session of day.sessions; track session.id) {
+                <div class="event">
+                  <span class="event-time">
+                    {{ formatTime(session.startTime) }} – {{ formatTime(session.endTime) }}
+                  </span>
+                  <b>{{ session.training.name }}</b>
+                  <span>{{ sessionMeta(session) }}</span>
+                </div>
+              } @empty {
+                <div class="day-empty">Sem turmas</div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </article>
+
+  <div class="stack">
+    <article class="card due-card">
+      <div class="card-head">
+        <div class="card-title">Vencimentos de NRs</div>
+        <a class="link" routerLink="/painel/colaboradores">
+          Ver todos
+          <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      @if (dueLoading()) {
+        <div class="state-box compact">Carregando vencimentos...</div>
+      } @else if (dueError()) {
+        <div class="state-box compact">
+          Não foi possível carregar os vencimentos.
+          <button type="button" class="link-btn" (click)="retryDue()">Tentar novamente</button>
+        </div>
+      } @else if (dueEmployees().length === 0) {
+        <div class="state-box compact">Nenhum vencimento próximo.</div>
+      } @else {
+        <div class="list">
+          @for (person of dueEmployees(); track person.id) {
+            <div class="row">
+              <div class="avatar" [class.avatar-danger]="person.situation === 'DANGER'">
+                {{ initials(person.name) }}
+              </div>
+              <div class="row-main">
+                <b>{{ person.name }}</b>
+                <span>{{ dueSubtitle(person) }}</span>
+              </div>
+              <span class="badge" [class]="situationClass(person.situation)">
+                {{ situationLabel(person) }}
+              </span>
+            </div>
+          }
+        </div>
+      }
+    </article>
+  </div>
+</section>

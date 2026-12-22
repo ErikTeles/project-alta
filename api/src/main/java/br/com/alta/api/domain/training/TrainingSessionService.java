@@ -137,6 +137,100 @@ public class TrainingSessionService {
         return trainingSessionMapper.toSummaryDTO(session, finalParticipants);
     }
 
+    @Transactional
+    public TrainingSessionSummaryDTO updateAttendance(UUID id, UUID employeeId, boolean present) {
+        TrainingSession session = findSession(id);
+        ensureAttendanceEditable(session);
+
+        List<EmployeeTraining> participants = employeeTrainingRepository.findAllByTrainingSessionId(id);
+        EmployeeTraining link = participants.stream()
+                .filter(participant -> participant.getEmployee().getId().equals(employeeId))
+                .findFirst()
+                .orElseThrow(() -> new ObjectNotFoundException(
+                        "Colaborador com ID " + employeeId + " não está vinculado a esta turma."));
+
+        if (present) {
+            markPresent(session, link);
+        } else {
+            link.setStatus(EmployeeTrainingStatus.FAILED);
+            link.setCompletionDate(null);
+            link.setExpirationDate(null);
+        }
+
+        employeeTrainingRepository.save(link);
+        return trainingSessionMapper.toSummaryDTO(session, participants);
+    }
+
+    @Transactional
+    public TrainingSessionSummaryDTO close(UUID id) {
+        TrainingSession session = findSession(id);
+
+        if (session.getStatus() == TrainingStatus.CANCELLED) {
+            throw new ConstraintException("Não é possível encerrar uma turma cancelada.");
+        }
+        if (session.getStatus() == TrainingStatus.EXECUTED) {
+            throw new ConstraintException("A turma já foi encerrada.");
+        }
+
+        List<EmployeeTraining> participants = employeeTrainingRepository.findAllByTrainingSessionId(id);
+        LocalDateTime now = LocalDateTime.now();
+
+        for (EmployeeTraining participant : participants) {
+            if (participant.getStatus() == EmployeeTrainingStatus.COMPLETED) {
+                if (participant.getCompletionDate() == null) {
+                    participant.setCompletionDate(now);
+                }
+                if (participant.getExpirationDate() == null) {
+                    participant.setExpirationDate(expirationDateFor(session));
+                }
+            } else if (participant.getStatus() == EmployeeTrainingStatus.SCHEDULED) {
+                participant.setStatus(EmployeeTrainingStatus.FAILED);
+                participant.setCompletionDate(null);
+                participant.setExpirationDate(null);
+            }
+        }
+
+        employeeTrainingRepository.saveAll(participants);
+        session.setStatus(TrainingStatus.EXECUTED);
+        trainingSessionRepository.save(session);
+
+        return trainingSessionMapper.toSummaryDTO(session, participants);
+    }
+
+    private TrainingSession findSession(UUID id) {
+        return trainingSessionRepository.findById(id)
+                .orElseThrow(() -> new ObjectNotFoundException(
+                        "Sessão de treinamento com ID " + id + " não encontrada."));
+    }
+
+    private void ensureAttendanceEditable(TrainingSession session) {
+        if (session.getStatus() == TrainingStatus.EXECUTED) {
+            throw new ConstraintException("Não é possível alterar a presença de uma turma encerrada.");
+        }
+        if (session.getStatus() == TrainingStatus.CANCELLED) {
+            throw new ConstraintException("Não é possível alterar a presença de uma turma cancelada.");
+        }
+    }
+
+    private void markPresent(TrainingSession session, EmployeeTraining participant) {
+        participant.setStatus(EmployeeTrainingStatus.COMPLETED);
+        if (participant.getCompletionDate() == null) {
+            participant.setCompletionDate(LocalDateTime.now());
+        }
+        if (participant.getExpirationDate() == null) {
+            participant.setExpirationDate(expirationDateFor(session));
+        }
+    }
+
+    private LocalDate expirationDateFor(TrainingSession session) {
+        Integer validityPeriod = session.getTraining().getValidityPeriod();
+        if (validityPeriod == null || validityPeriod <= 0) {
+            return null;
+        }
+        LocalDate baseDate = session.getDate() != null ? session.getDate() : LocalDate.now();
+        return baseDate.plusMonths(validityPeriod);
+    }
+
     private Map<UUID, List<EmployeeTraining>> participantsBySession(List<TrainingSession> sessions) {
         if (sessions.isEmpty()) {
             return Map.of();

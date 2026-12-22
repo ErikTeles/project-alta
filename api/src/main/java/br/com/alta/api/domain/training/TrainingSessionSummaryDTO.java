@@ -1,6 +1,7 @@
 package br.com.alta.api.domain.training;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
@@ -26,7 +27,9 @@ public record TrainingSessionSummaryDTO(
     public record ParticipantRef(
             UUID employeeId,
             String name,
+            String departmentName,
             EmployeeTrainingStatus status,
+            LocalDateTime attendanceAt,
             boolean active
     ) {
     }
