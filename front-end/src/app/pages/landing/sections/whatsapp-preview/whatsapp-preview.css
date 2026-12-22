@@ -59,7 +59,10 @@
 }
 
 .phone {
-  width: min(100%, 22rem);
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 20rem);
+  aspect-ratio: 9 / 19.5;
   padding: 0.5rem;
   background-color: #0b0b0c;
   border: 1px solid #0b0b0c;
@@ -82,6 +85,7 @@
 
 .phone__screen {
   display: flex;
+  flex: 1;
   flex-direction: column;
   background-color: #efeae2;
   border-radius: var(--border-radius-xl);
@@ -165,6 +169,7 @@
 
 .phone__messages {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.75rem 0.6rem 1rem;
