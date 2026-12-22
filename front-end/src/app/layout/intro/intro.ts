@@ -12,6 +12,7 @@ import {
 
 const STORAGE_KEY = 'alta:intro-seen';
 const FADE_DURATION = 400;
+const AUTOPLAY_TIMEOUT = 2500;
 
 @Component({
   selector: 'app-intro',
@@ -20,12 +21,14 @@ const FADE_DURATION = 400;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Intro {
+  private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
   private readonly skipButton = viewChild<ElementRef<HTMLButtonElement>>('skip');
   private readonly destroyRef = inject(DestroyRef);
 
   readonly visible = signal(false);
   readonly closing = signal(false);
   readonly progress = signal(0);
+  readonly needsInteraction = signal(false);
 
   private previousBodyOverflow = '';
 
@@ -43,6 +46,30 @@ export class Intro {
       this.previousBodyOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       this.visible.set(true);
+
+      setTimeout(() => {
+        const video = this.video()?.nativeElement;
+        if (video?.paused && !this.closing()) {
+          this.needsInteraction.set(true);
+        }
+      }, AUTOPLAY_TIMEOUT);
+    });
+
+    effect(() => {
+      const video = this.video()?.nativeElement;
+      if (!video) {
+        return;
+      }
+
+      if (this.closing()) {
+        video.pause();
+        return;
+      }
+
+      if (this.visible()) {
+        video.muted = true;
+        void video.play().catch(() => this.needsInteraction.set(true));
+      }
     });
 
     effect(() => {
@@ -52,6 +79,23 @@ export class Intro {
     });
 
     this.destroyRef.onDestroy(() => this.unlockScroll());
+  }
+
+  play(): void {
+    const video = this.video()?.nativeElement;
+    if (!video) {
+      return;
+    }
+
+    video.muted = true;
+    void video
+      .play()
+      .then(() => this.needsInteraction.set(false))
+      .catch(() => this.needsInteraction.set(true));
+  }
+
+  onPlaying(): void {
+    this.needsInteraction.set(false);
   }
 
   onTimeUpdate(event: Event): void {

@@ -8,23 +8,26 @@
     (keydown.escape)="close()"
   >
     <video
+      #video
       class="intro__video"
       src="/assets/video-alta.mp4"
       autoplay
-      muted
+      [muted]="true"
       playsinline
       preload="auto"
+      (playing)="onPlaying()"
       (timeupdate)="onTimeUpdate($event)"
       (ended)="close()"
       (error)="close()"
     ></video>
 
-    <div class="intro__shade" aria-hidden="true"></div>
-
-    <div class="intro__content">
-      <p class="intro__brand">ALTA</p>
-      <p class="intro__tagline">Treinamento certo, hora certa.</p>
-    </div>
+    @if (needsInteraction()) {
+      <button type="button" class="intro__play" aria-label="Reproduzir vídeo" (click)="play()">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M8 5.5 19 12 8 18.5v-13Z" fill="currentColor" />
+        </svg>
+      </button>
+    }
 
     <div class="intro__progress" aria-hidden="true">
       <span class="intro__progress-bar" [style.width.%]="progress()"></span>
