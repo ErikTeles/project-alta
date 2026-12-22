@@ -82,26 +82,6 @@
   box-shadow: 0 0 0 2px var(--accent);
 }
 
-.navbar__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-xs);
-}
-
-.navbar__team {
-  display: none;
-}
-
-.navbar__cta {
-  white-space: nowrap;
-}
-
-@media (min-width: 640px) {
-  .navbar__team {
-    display: block;
-  }
-}
-
 @media (min-width: 1024px) {
   .navbar__links {
     display: flex;

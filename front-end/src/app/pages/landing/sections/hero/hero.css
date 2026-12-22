@@ -90,25 +90,6 @@
   color: var(--text-on-dark-muted);
 }
 
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-xs);
-  margin-top: var(--margin-l);
-}
-
-.hero__actions a.hero__secondary:hover {
-  background-color: var(--surface);
-  color: var(--ink);
-}
-
-.hero__media {
-  position: relative;
-  width: 100%;
-  max-width: 34rem;
-  margin-inline: auto;
-}
-
 .hero__mockup {
   position: relative;
 }
@@ -130,12 +111,6 @@
 
 @media (min-width: 1024px) {
   .hero__inner {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     gap: var(--gap-xl);
-  }
-
-  .hero__media {
-    justify-self: end;
-    margin-inline: 0;
   }
 }
