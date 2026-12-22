@@ -1,0 +1,73 @@
+<div class="selector">
+  <div class="selector-toolbar">
+    <label class="search">
+      <span class="search-label">Buscar colaborador</span>
+      <input
+        type="search"
+        placeholder="Nome ou CPF"
+        [value]="search()"
+        (input)="onSearchInput($event)"
+      />
+    </label>
+
+    <span class="counter" [class.counter-limit]="capacityReached()">
+      {{ selected().length }} selecionado(s)
+      @if (capacity() !== null) {
+        de {{ capacity() }}
+      }
+    </span>
+  </div>
+
+  @if (capacityReached()) {
+    <p class="hint">Capacidade máxima da turma atingida.</p>
+  }
+
+  @if (selected().length > 0) {
+    <div class="selected-list">
+      @for (employee of selected(); track employee.id) {
+        <span class="chip" [class.chip-inactive]="!employee.active">
+          {{ employee.name }}
+          @if (!employee.active) {
+            <em>(inativo)</em>
+          }
+          <button
+            type="button"
+            class="chip-remove"
+            (click)="remove(employee.id)"
+            [attr.aria-label]="'Remover ' + employee.name"
+          >
+            ×
+          </button>
+        </span>
+      }
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert" role="alert">
+      Não foi possível carregar os colaboradores.
+      <button type="button" class="link-btn" (click)="retry()">Tentar novamente</button>
+    </div>
+  } @else if (loading()) {
+    <p class="muted">Carregando colaboradores...</p>
+  } @else {
+    <div class="options">
+      @for (employee of employees(); track employee.id) {
+        <label class="option" [class.option-disabled]="!isSelected(employee.id) && capacityReached()">
+          <input
+            type="checkbox"
+            [checked]="isSelected(employee.id)"
+            [disabled]="!isSelected(employee.id) && capacityReached()"
+            (change)="toggle(employee)"
+          />
+          <span class="option-name">{{ employee.name }}</span>
+          @if (employee.detail) {
+            <span class="option-detail">{{ employee.detail }}</span>
+          }
+        </label>
+      } @empty {
+        <p class="muted">Nenhum colaborador ativo encontrado.</p>
+      }
+    </div>
+  }
+</div>

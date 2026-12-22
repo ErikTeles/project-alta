@@ -1,0 +1,181 @@
+<header class="page-header">
+  <div>
+    <h1>Colaboradores</h1>
+    <p>{{ summary().totalEmployees }} pessoas em {{ summary().totalDepartments }} setores</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-dark" (click)="openCreateModal()">
+      <i class="ti ti-plus" aria-hidden="true"></i>
+      Novo colaborador
+    </button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="card-head">
+    <div class="toolbar">
+      <label class="search" aria-label="Buscar colaborador">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input
+          type="text"
+          placeholder="Buscar por nome ou CPF"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </label>
+
+      <select
+        class="select"
+        [value]="sectorId()"
+        (change)="onSectorChange($event)"
+        aria-label="Setor"
+      >
+        <option value="all">Todos os setores</option>
+        @for (item of sectors(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+
+      <select
+        class="select"
+        [value]="situation()"
+        (change)="onSituationChange($event)"
+        aria-label="Situação"
+      >
+        <option value="ALL">Todas as situações</option>
+        <option value="OK">Em dia</option>
+        <option value="WARN">A vencer</option>
+        <option value="DANGER">Vencido</option>
+        <option value="NONE">Sem treinamento</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Colaborador</th>
+          <th>Setor e cargo</th>
+          <th>Treinamentos</th>
+          <th>Próximo vencimento</th>
+          <th>Situação</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          @for (row of skeletonRows; track row) {
+            <tr>
+              <td><span class="skeleton w-lg"></span></td>
+              <td><span class="skeleton w-md"></span></td>
+              <td><span class="skeleton w-md"></span></td>
+              <td><span class="skeleton w-sm"></span></td>
+              <td><span class="skeleton w-sm"></span></td>
+              <td></td>
+            </tr>
+          }
+        } @else if (error()) {
+          <tr>
+            <td colspan="6" class="empty">
+              Não foi possível carregar os colaboradores.
+              <button type="button" class="link-btn" (click)="retry()">Tentar novamente</button>
+            </td>
+          </tr>
+        } @else {
+          @for (person of employees(); track person.id) {
+            <tr>
+              <td>
+                <div class="person">
+                  <div class="avatar">{{ initials(person.name) }}</div>
+                  <div class="person-meta">
+                    <b>{{ person.name }}</b>
+                    <span>CPF {{ person.cpfMasked }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="person-meta">
+                  <b class="role-title">{{ person.department.name }}</b>
+                  <span>{{ person.jobPosition.name }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="chips">
+                  @for (training of person.trainings; track training.id) {
+                    <span class="chip">{{ training.name }}</span>
+                  } @empty {
+                    <span class="chip muted">—</span>
+                  }
+                </div>
+              </td>
+              <td class="due">{{ nextDueLabel(person) }}</td>
+              <td>
+                <span [class]="'badge b-' + person.situation.toLowerCase()">
+                  {{ situationLabel(person.situation) }}
+                </span>
+              </td>
+              <td class="actions">
+                <button
+                  type="button"
+                  class="icon-btn ghost"
+                  disabled
+                  title="Disponível em breve"
+                  aria-label="Mais opções"
+                >
+                  <i class="ti ti-dots" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty">Ninguém encontrado com esses filtros.</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-foot">
+    <span
+      >Mostrando {{ rangeStart() }}–{{ rangeEnd() }} de {{ totalElements() }} colaboradores</span
+    >
+    <div class="pager" aria-label="Paginação">
+      <button
+        type="button"
+        [disabled]="page() === 0"
+        (click)="goToPage(page() - 1)"
+        aria-label="Página anterior"
+      >
+        ‹
+      </button>
+      @for (item of pageItems(); track $index) {
+        <button
+          type="button"
+          [class.on]="item === page()"
+          [disabled]="item === null"
+          [attr.aria-label]="pageItemAriaLabel(item)"
+          (click)="selectPage(item)"
+        >
+          {{ pageItemLabel(item) }}
+        </button>
+      }
+      <button
+        type="button"
+        [disabled]="page() >= totalPages() - 1"
+        (click)="goToPage(page() + 1)"
+        aria-label="Próxima página"
+      >
+        ›
+      </button>
+    </div>
+  </div>
+</section>
+
+<app-employee-create-modal
+  [open]="createModalOpen()"
+  [departments]="sectors()"
+  (closed)="closeCreateModal()"
+  (created)="onEmployeeCreated()"
+/>

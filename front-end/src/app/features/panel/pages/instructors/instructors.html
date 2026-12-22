@@ -1,0 +1,104 @@
+<header class="page-header">
+  <div>
+    <h1>Instrutores</h1>
+    <p>{{ totalElements() }} {{ totalElements() === 1 ? 'instrutor' : 'instrutores' }}</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-dark" (click)="openCreateModal()">
+      <i class="ti ti-plus" aria-hidden="true"></i>
+      Novo instrutor
+    </button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="card-head">
+    <div class="toolbar">
+      <label class="search" aria-label="Buscar instrutor">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input
+          type="text"
+          placeholder="Buscar por nome ou CPF"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </label>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="instructors-grid">
+      @for (item of skeletonCards; track item) {
+        <article class="instructor-card skeleton-card" aria-hidden="true">
+          <div class="instructor-top">
+            <span class="skeleton avatar-skeleton"></span>
+            <div class="skeleton-lines">
+              <span class="skeleton w-lg"></span>
+              <span class="skeleton w-md"></span>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="empty-state">
+      Não foi possível carregar os instrutores.
+      <button type="button" class="link-btn" (click)="retry()">Tentar novamente</button>
+    </div>
+  } @else if (instructors().length === 0) {
+    <div class="empty-state">Nenhum instrutor encontrado.</div>
+  } @else {
+    <div class="instructors-grid">
+      @for (person of instructors(); track person.id) {
+        <article class="instructor-card">
+          <div class="instructor-top">
+            <div class="avatar">{{ initials(person.name) }}</div>
+            <div class="instructor-meta">
+              <b>{{ person.name }}</b>
+              <span>{{ person.specialization }}</span>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  <div class="table-foot">
+    <span>Mostrando {{ rangeStart() }}–{{ rangeEnd() }} de {{ totalElements() }} instrutores</span>
+    <div class="pager" aria-label="Paginação">
+      <button
+        type="button"
+        [disabled]="page() === 0"
+        (click)="goToPage(page() - 1)"
+        aria-label="Página anterior"
+      >
+        ‹
+      </button>
+      @for (item of pageItems(); track $index) {
+        <button
+          type="button"
+          [class.on]="item === page()"
+          [disabled]="item === null"
+          [attr.aria-label]="pageItemAriaLabel(item)"
+          (click)="selectPage(item)"
+        >
+          {{ pageItemLabel(item) }}
+        </button>
+      }
+      <button
+        type="button"
+        [disabled]="page() >= totalPages() - 1"
+        (click)="goToPage(page() + 1)"
+        aria-label="Próxima página"
+      >
+        ›
+      </button>
+    </div>
+  </div>
+</section>
+
+<app-instructor-create-modal
+  [open]="createModalOpen()"
+  (closed)="closeCreateModal()"
+  (created)="onInstructorCreated()"
+/>

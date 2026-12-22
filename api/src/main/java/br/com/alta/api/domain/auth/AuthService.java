@@ -11,10 +11,11 @@ public class AuthService {
     private final UserService userService;
     private final TokenService tokenService;
 
-    public String login(LoginRequestDTO dto) {
+    public LoginResult login(LoginRequestDTO dto) {
         User user = userService.authenticate(dto);
+        String token = tokenService.generateToken(user, dto.rememberMe());
 
-        return tokenService.generateToken(user, dto.rememberMe());
+        return new LoginResult(token, user);
     }
 
     public long getTokenExpiration(boolean rememberMe) {

@@ -10,8 +10,9 @@ public interface OccupationalRecordRepository extends JpaRepository<Occupational
 
     @Query("""
             select r from OccupationalRecord r
-            join fetch r.recordType rt
             join fetch r.employee e
             """)
     List<OccupationalRecord> findAllWithDetails();
+
+    boolean existsByEmployeeId(UUID employeeId);
 }

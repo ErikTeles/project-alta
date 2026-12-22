@@ -4,6 +4,7 @@ import br.com.alta.api.domain.user.UserRepository;
 import br.com.alta.api.infra.security.JwtAuthenticationEntryPoint;
 import br.com.alta.api.infra.security.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -31,9 +32,12 @@ public class SecurityConfig {
     @Bean
     @Profile("!dev")
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
-        http.authorizeHttpRequests(authorize -> {
+        http.cors(Customizer.withDefaults())
+                .authorizeHttpRequests(authorize -> {
                     authorize.requestMatchers(
-                            "/auth/login"
+                            "/auth/login",
+                            "/auth/logout",
+                            "/auth/me"
                     ).permitAll();
 
                     authorize.anyRequest().authenticated();
@@ -51,9 +55,12 @@ public class SecurityConfig {
     @Bean
     @Profile("dev")
     public SecurityFilterChain devSecurityFilterChain(HttpSecurity http) {
-        http.authorizeHttpRequests(authorize -> {
+        http.cors(Customizer.withDefaults())
+                .authorizeHttpRequests(authorize -> {
                     authorize.requestMatchers(
                             "/auth/login",
+                            "/auth/logout",
+                            "/auth/me",
                             "/error",
                             "/docs/**",
                             "/swagger-ui/**",
@@ -75,15 +82,18 @@ public class SecurityConfig {
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("*"));
-        configuration.setAllowCredentials(true);
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins}")
+            List<String> allowedOrigins
+    ) {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(allowedOrigins);
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("*"));
+        config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
+        source.registerCorsConfiguration("/**", config);
         return source;
     }
 

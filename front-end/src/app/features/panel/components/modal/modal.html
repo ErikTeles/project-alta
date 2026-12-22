@@ -1,0 +1,31 @@
+@if (open()) {
+  <div class="overlay" (click)="onBackdropClick($event)">
+    <div class="dialog" role="dialog" aria-modal="true" [attr.aria-label]="title()">
+      <header class="dialog-header">
+        <div>
+          <h2>{{ title() }}</h2>
+          @if (subtitle()) {
+            <p>{{ subtitle() }}</p>
+          }
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="close()"
+          [disabled]="closeDisabled()"
+          aria-label="Fechar"
+        >
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <div class="dialog-body">
+        <ng-content />
+      </div>
+
+      <div class="dialog-footer">
+        <ng-content select="[modal-footer]" />
+      </div>
+    </div>
+  </div>
+}

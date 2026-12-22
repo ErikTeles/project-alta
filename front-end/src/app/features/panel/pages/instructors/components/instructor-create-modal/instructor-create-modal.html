@@ -1,0 +1,86 @@
+<app-modal
+  [open]="open()"
+  title="Novo instrutor"
+  subtitle="Cadastre um novo instrutor."
+  [closeDisabled]="saving()"
+  (closed)="requestClose()"
+>
+  <form id="instructor-create-form" class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (submitError()) {
+      <div class="alert" role="alert">{{ submitError() }}</div>
+    }
+
+    <div class="section">
+      <p class="section-title">Dados do instrutor</p>
+
+      <div class="grid">
+        <label class="field">
+          <span>Nome completo *</span>
+          <input type="text" formControlName="name" placeholder="Nome do instrutor" />
+          @if (name.touched && name.hasError('required')) {
+            <small class="field-error">O nome é obrigatório.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Especialização *</span>
+          <input type="text" formControlName="specialization" placeholder="Ex.: Técnico de segurança" />
+          @if (specialization.touched && specialization.hasError('required')) {
+            <small class="field-error">A especialização é obrigatória.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>CPF *</span>
+          <input
+            type="text"
+            formControlName="cpf"
+            inputmode="numeric"
+            maxlength="11"
+            placeholder="Somente números"
+            (input)="onDigitsInput('cpf', $event)"
+          />
+          @if (cpf.touched && cpf.hasError('required')) {
+            <small class="field-error">O CPF é obrigatório.</small>
+          } @else if (cpf.touched && cpf.hasError('pattern')) {
+            <small class="field-error">O CPF deve conter 11 dígitos.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>E-mail *</span>
+          <input type="email" formControlName="email" placeholder="nome@empresa.com" autocomplete="off" />
+          @if (email.touched && email.hasError('required')) {
+            <small class="field-error">O e-mail é obrigatório.</small>
+          } @else if (email.touched && email.hasError('email')) {
+            <small class="field-error">Informe um e-mail válido.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Telefone</span>
+          <input
+            type="text"
+            formControlName="phoneNumber"
+            inputmode="numeric"
+            maxlength="11"
+            placeholder="DDD + número (opcional)"
+            (input)="onDigitsInput('phoneNumber', $event)"
+          />
+          @if (phoneNumber.touched && phoneNumber.hasError('pattern')) {
+            <small class="field-error">O telefone deve conter 11 dígitos.</small>
+          }
+        </label>
+      </div>
+    </div>
+  </form>
+
+  <div modal-footer class="footer-actions">
+    <button type="button" class="btn btn-ghost" (click)="requestClose()" [disabled]="saving()">
+      Cancelar
+    </button>
+    <button type="submit" form="instructor-create-form" class="btn btn-dark" [disabled]="saving()">
+      {{ saving() ? 'Salvando...' : 'Salvar instrutor' }}
+    </button>
+  </div>
+</app-modal>

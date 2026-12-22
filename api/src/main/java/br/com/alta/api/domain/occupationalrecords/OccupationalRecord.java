@@ -44,11 +44,7 @@ public class OccupationalRecord {
     private Employee employee;
 
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(
-            name = "record_type_id",
-            nullable = false,
-            foreignKey = @ForeignKey(name = "fk_occupational_record_record_type")
-    )
+    @Enumerated(EnumType.STRING)
+    @Column(name = "record_type", nullable = false)
     private RecordType recordType;
 }

@@ -1,0 +1,199 @@
+<header class="page-header">
+  <div>
+    <h1>Presença</h1>
+    <p>Registro de presença das turmas de treinamento</p>
+  </div>
+  <div class="header-actions">
+    @if (!sessionsLoading() && !sessionsError() && sessions().length > 0) {
+      <label class="session-select">
+        <select
+          [value]="selectedSessionId() ?? ''"
+          (change)="onSessionChange($event)"
+          aria-label="Selecionar turma"
+        >
+          @for (item of sessions(); track item.id) {
+            <option [value]="item.id">{{ sessionOptionLabel(item) }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+</header>
+
+<section class="presence-layout">
+  <article class="card">
+    @if (sessionsLoading()) {
+      <div class="state-box">Carregando turmas...</div>
+    } @else if (sessionsError()) {
+      <div class="state-box">
+        Não foi possível carregar as turmas.
+        <button type="button" class="link-btn" (click)="retrySessions()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (selectedSession(); as session) {
+      <div class="card-head">
+        <div>
+          <div class="card-sub eyebrow">{{ session.training.name }}</div>
+          <div class="session-title">
+            {{ sessionDateLabel(session) }} · {{ formatTime(session.startTime) }} –
+            {{ formatTime(session.endTime) }}
+          </div>
+          <div class="card-sub">{{ sessionMeta(session) }}</div>
+        </div>
+        <span class="badge" [class]="statusClass(session.status)">
+          {{ statusLabel(session.status) }}
+        </span>
+      </div>
+
+      @if (actionError()) {
+        <div class="alert" role="alert">{{ actionError() }}</div>
+      }
+
+      <div class="call-grid">
+        <div class="call-side">
+          <i class="ti ti-user-check" aria-hidden="true"></i>
+          <b>Chamada manual</b>
+          <p>
+            Clique em um colaborador para alternar entre presente e ausente. Ao encerrar a
+            turma, a validade do treinamento é atualizada para os presentes.
+          </p>
+        </div>
+
+        <div>
+          <div class="call-top">
+            <div>
+              <div class="muted-label">Presentes</div>
+              <div class="big-num">
+                {{ presentCount() }}<small>/ {{ totalCount() }}</small>
+              </div>
+            </div>
+            <div class="seg">
+              <button
+                type="button"
+                [class.on]="filter() === 'all'"
+                (click)="filter.set('all')"
+              >
+                Todos
+              </button>
+              <button
+                type="button"
+                [class.on]="filter() === 'missing'"
+                (click)="filter.set('missing')"
+              >
+                Faltando
+              </button>
+            </div>
+          </div>
+
+          <div class="bar progress-bar">
+            <div [style.width.%]="progress()"></div>
+          </div>
+
+          <div class="list">
+            @for (participant of filteredParticipants(); track participant.employeeId) {
+              <button
+                type="button"
+                class="person-row"
+                [disabled]="sessionClosed() || updatingEmployeeId() !== null"
+                (click)="toggleAttendance(participant)"
+              >
+                <span class="avatar">{{ initials(participant.name) }}</span>
+                <span class="row-main">
+                  <b>{{ participant.name }}</b>
+                  <span>{{ participant.departmentName }}</span>
+                </span>
+                <span class="badge" [class]="participantClass(participant)">
+                  {{ participantLabel(participant) }}
+                </span>
+              </button>
+            } @empty {
+              <div class="empty-note">
+                {{ filter() === 'missing' ? 'Todos presentes.' : 'Nenhum colaborador vinculado a esta turma.' }}
+              </div>
+            }
+          </div>
+
+          <div class="empty-note hint">
+            <i class="ti ti-hand-click" aria-hidden="true"></i>
+            Clique numa pessoa para marcar a presença à mão
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="call-foot">
+        <div class="empty-note">
+          <i class="ti ti-certificate" aria-hidden="true"></i>
+          @if (sessionClosed()) {
+            Turma encerrada.
+          } @else {
+            Ao encerrar, quem esteve presente tem a validade do treinamento atualizada.
+          }
+        </div>
+        <button
+          type="button"
+          class="btn btn-dark"
+          [disabled]="sessionClosed() || closing() || totalCount() === 0"
+          (click)="closeSession()"
+        >
+          {{ closing() ? 'Encerrando...' : sessionClosed() ? 'Turma encerrada' : 'Encerrar turma' }}
+        </button>
+      </div>
+    } @else {
+      <div class="state-box">Nenhuma turma recente para registrar presença.</div>
+    }
+  </article>
+
+  <div class="stack">
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Assiduidade por setor</div>
+          <div class="card-sub">Últimos 30 dias</div>
+        </div>
+        @if (!summaryLoading() && !summaryError()) {
+          @if (summary(); as current) {
+            <span class="badge b-ok">
+              {{ current.rate !== null ? current.rate + '% geral' : 'sem dados' }}
+            </span>
+          }
+        }
+      </div>
+
+      @if (summaryLoading()) {
+        <div class="empty-note">Carregando assiduidade...</div>
+      } @else if (summaryError()) {
+        <div class="empty-note">
+          Não foi possível carregar a assiduidade.
+          <button type="button" class="link-btn" (click)="retrySummary()">
+            Tentar novamente
+          </button>
+        </div>
+      } @else {
+        @let departments = summary()?.byDepartment ?? [];
+        @if (departments.length > 0) {
+          <div class="department-list">
+            @for (department of departments; track department.departmentId) {
+              <div class="department-row">
+                <span>{{ department.departmentName }}</span>
+                <div class="bar">
+                  <div
+                    [class.low]="department.rate !== null && department.rate < 80"
+                    [style.width.%]="department.rate ?? 0"
+                  ></div>
+                </div>
+                <b [class.low-text]="department.rate !== null && department.rate < 80">
+                  {{ department.rate !== null ? department.rate + '%' : '—' }}
+                </b>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-note">Sem turmas encerradas nos últimos 30 dias.</div>
+        }
+      }
+    </article>
+  </div>
+</section>

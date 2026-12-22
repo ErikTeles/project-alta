@@ -1,26 +1,14 @@
 package br.com.alta.api.domain.occupationalrecords;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 
-import java.util.UUID;
-
-@Entity
 @Getter
-@AllArgsConstructor
-@NoArgsConstructor
-@Table(name = "record_types")
-public class RecordType {
+@RequiredArgsConstructor
+public enum RecordType {
+    EXAM("Exame"),
+    TRAINING("Treinamento"),
+    ASO("Atestado de Saúde Ocupacional");
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id")
-    private UUID id;
-
-    @NotBlank
-    @Column(name = "name", nullable = false)
-    private String name;
+    private final String description;
 }
