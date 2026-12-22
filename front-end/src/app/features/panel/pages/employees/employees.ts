@@ -10,14 +10,11 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import { EmployeesService } from './employees.service';
-import {
-  DepartmentOption,
-  EmployeeListResponse,
-  EmployeeSituation,
-  EmployeeSummary,
-  SituationFilter,
-} from './employee.model';
+import { EmployeesService } from '../../services/employees-service';
+import { DepartmentOption } from '../../types/department-option';
+import { EmployeeListResponse } from '../../types/employee-list';
+import { EmployeeSituation, SituationFilter } from '../../types/employee-situation';
+import { EmployeeSummary } from '../../types/employee-summary';
 
 @Component({
   imports: [],

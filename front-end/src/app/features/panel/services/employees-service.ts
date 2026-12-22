@@ -1,12 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
-import { environment } from '../../../../../environments/environment';
-import {
-  DepartmentOption,
-  EmployeeListParams,
-  EmployeeListResponse,
-} from './employee.model';
+import { environment } from '../../../../environments/environment';
+import { DepartmentOption } from '../types/department-option';
+import { EmployeeListParams, EmployeeListResponse } from '../types/employee-list';
 
 @Service()
 export class EmployeesService {
