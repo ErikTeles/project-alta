@@ -1,0 +1,115 @@
+<app-modal
+  [open]="open()"
+  title="Nova turma"
+  subtitle="Cadastre uma sessão de treinamento na agenda."
+  [closeDisabled]="saving()"
+  (closed)="requestClose()"
+>
+  <form id="session-create-form" class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (submitError()) {
+      <div class="alert" role="alert">{{ submitError() }}</div>
+    }
+
+    @if (optionsError()) {
+      <div class="alert" role="alert">
+        Não foi possível carregar treinamentos/instrutores.
+        <button type="button" class="link-btn" (click)="retryOptions()">Tentar novamente</button>
+      </div>
+    }
+
+    <div class="section">
+      <p class="section-title">Dados da turma</p>
+
+      <div class="grid">
+        <label class="field field-full">
+          <span>Treinamento *</span>
+          <select formControlName="trainingId">
+            <option value="">{{ optionsLoading() ? 'Carregando treinamentos...' : 'Selecione um treinamento' }}</option>
+            @for (training of trainings(); track training.id) {
+              <option [value]="training.id">{{ training.name }}</option>
+            }
+          </select>
+          @if (trainingId.touched && trainingId.hasError('required')) {
+            <small class="field-error">Selecione um treinamento.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Data *</span>
+          <input type="date" formControlName="date" />
+          @if (date.touched && date.hasError('required')) {
+            <small class="field-error">A data é obrigatória.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Local</span>
+          <input type="text" formControlName="location" placeholder="Ex.: Sala 2" />
+        </label>
+
+        <label class="field">
+          <span>Início *</span>
+          <input type="time" formControlName="startTime" />
+          @if (startTime.touched && startTime.hasError('required')) {
+            <small class="field-error">O horário de início é obrigatório.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Término *</span>
+          <input type="time" formControlName="endTime" />
+          @if (endTime.touched && endTime.hasError('required')) {
+            <small class="field-error">O horário de término é obrigatório.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Capacidade</span>
+          <input type="number" min="1" formControlName="capacity" placeholder="Ex.: 15" />
+        </label>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-title">Colaboradores</p>
+
+      <app-employee-selector
+        [selected]="selectedEmployees()"
+        [capacity]="capacityLimit()"
+        (selectedChange)="selectedEmployees.set($event)"
+      />
+    </div>
+
+    <div class="section">
+      <p class="section-title">Instrutores</p>
+
+      @if (optionsLoading() && instructors().length === 0) {
+        <p class="muted">Carregando instrutores...</p>
+      } @else {
+        <div class="instructors-list">
+          @for (instructor of instructors(); track instructor.id) {
+            <label class="check-item">
+              <input
+                type="checkbox"
+                [checked]="isInstructorSelected(instructor.id)"
+                (change)="toggleInstructor(instructor.id)"
+              />
+              <span>{{ instructor.name }}</span>
+            </label>
+          } @empty {
+            <p class="muted">Nenhum instrutor cadastrado.</p>
+          }
+        </div>
+      }
+    </div>
+  </form>
+
+  <div modal-footer class="footer-actions">
+    <button type="button" class="btn btn-ghost" (click)="requestClose()" [disabled]="saving()">
+      Cancelar
+    </button>
+    <button type="submit" form="session-create-form" class="btn btn-dark" [disabled]="saving()">
+      {{ saving() ? 'Salvando...' : 'Criar turma' }}
+    </button>
+  </div>
+</app-modal>

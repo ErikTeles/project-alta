@@ -1,3 +1,7 @@
+@import '@fullcalendar/angular/skeleton.css';
+@import '@fullcalendar/angular/themes/monarch/theme.css';
+@import '@fullcalendar/angular/themes/monarch/palettes/green.css';
+
 /* You can add global styles to this file, and also import other style files */
 
 :root {

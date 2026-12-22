@@ -1,0 +1,40 @@
+<app-modal
+  [open]="open()"
+  title="Gerenciar colaboradores"
+  [subtitle]="session()?.training?.name ?? 'Turma de treinamento'"
+  [closeDisabled]="saving()"
+  (closed)="requestClose()"
+>
+  <form id="session-participants-form" class="form" (ngSubmit)="submit()" novalidate>
+    @if (submitError()) {
+      <div class="alert" role="alert">{{ submitError() }}</div>
+    }
+
+    @if (session(); as current) {
+      <div class="section">
+        <p class="section-title">Colaboradores da turma</p>
+        <app-employee-selector
+          [selected]="selectedEmployees()"
+          [capacity]="current.capacity"
+          (selectedChange)="selectedEmployees.set($event)"
+        />
+      </div>
+    } @else {
+      <p class="muted">Selecione uma turma para gerenciar os colaboradores.</p>
+    }
+  </form>
+
+  <div modal-footer class="footer-actions">
+    <button type="button" class="btn btn-ghost" (click)="requestClose()" [disabled]="saving()">
+      Cancelar
+    </button>
+    <button
+      type="submit"
+      form="session-participants-form"
+      class="btn btn-dark"
+      [disabled]="saving() || !session()"
+    >
+      {{ saving() ? 'Salvando...' : 'Salvar colaboradores' }}
+    </button>
+  </div>
+</app-modal>

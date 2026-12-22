@@ -17,10 +17,12 @@ export class Sidebar {
   readonly managementItems: NavItem[] = [
     { link: 'dashboard', icon: 'ti-layout-grid', label: 'Dashboard' },
     { link: 'agenda', icon: 'ti-calendar', label: 'Agenda' },
+    { link: 'presenca', icon: 'ti-user-check', label: 'Presença' },
   ];
 
   readonly registrationItems: NavItem[] = [
     { link: 'colaboradores', icon: 'ti-users', label: 'Colaboradores' },
     { link: 'instrutores', icon: 'ti-school', label: 'Instrutores' },
+    { link: 'treinamentos', icon: 'ti-certificate', label: 'Treinamentos' },
   ];
 }

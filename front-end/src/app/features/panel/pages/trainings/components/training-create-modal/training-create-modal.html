@@ -1,0 +1,69 @@
+<app-modal
+  [open]="open()"
+  title="Novo treinamento"
+  subtitle="Cadastre um treinamento no catálogo."
+  [closeDisabled]="saving()"
+  (closed)="requestClose()"
+>
+  <form id="training-create-form" class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (submitError()) {
+      <div class="alert" role="alert">{{ submitError() }}</div>
+    }
+
+    <div class="section">
+      <p class="section-title">Dados do treinamento</p>
+
+      <div class="grid">
+        <label class="field field-full">
+          <span>Nome *</span>
+          <input type="text" formControlName="name" placeholder="Ex.: NR 10 — Segurança em instalações elétricas" />
+          @if (name.touched && name.hasError('required')) {
+            <small class="field-error">O nome é obrigatório.</small>
+          } @else if (name.touched && name.hasError('maxlength')) {
+            <small class="field-error">O nome deve ter no máximo 200 caracteres.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Carga horária (horas) *</span>
+          <input type="number" min="1" step="1" formControlName="workload" placeholder="Ex.: 40" />
+          @if (workload.touched && workload.hasError('required')) {
+            <small class="field-error">A carga horária é obrigatória.</small>
+          } @else if (workload.touched && (workload.hasError('min') || workload.hasError('pattern'))) {
+            <small class="field-error">Informe um número inteiro maior que zero.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Validade (meses)</span>
+          <input type="number" min="1" step="1" formControlName="validityPeriod" placeholder="Opcional" />
+          @if (validityPeriod.touched && (validityPeriod.hasError('min') || validityPeriod.hasError('pattern'))) {
+            <small class="field-error">Informe um número inteiro maior que zero.</small>
+          }
+        </label>
+
+        <label class="field field-full">
+          <span>Descrição</span>
+          <textarea formControlName="description" rows="3" maxlength="2000" placeholder="Descreva o conteúdo do treinamento (opcional)"></textarea>
+          @if (description.touched && description.hasError('maxlength')) {
+            <small class="field-error">A descrição deve ter no máximo 2000 caracteres.</small>
+          }
+        </label>
+
+        <label class="check-item field-full">
+          <input type="checkbox" formControlName="active" />
+          <span>Treinamento ativo</span>
+        </label>
+      </div>
+    </div>
+  </form>
+
+  <div modal-footer class="footer-actions">
+    <button type="button" class="btn btn-ghost" (click)="requestClose()" [disabled]="saving()">
+      Cancelar
+    </button>
+    <button type="submit" form="training-create-form" class="btn btn-dark" [disabled]="saving()">
+      {{ saving() ? 'Salvando...' : 'Salvar treinamento' }}
+    </button>
+  </div>
+</app-modal>

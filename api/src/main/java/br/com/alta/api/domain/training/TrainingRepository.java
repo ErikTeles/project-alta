@@ -1,6 +1,5 @@
 package br.com.alta.api.domain.training;
 
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -13,13 +12,10 @@ public interface TrainingRepository extends JpaRepository<Training, UUID> {
     boolean existsByNameIgnoreCaseAndIdNot(String name, UUID id);
 
     @Override
-    @EntityGraph(attributePaths = "recordType")
     List<Training> findAll();
 
-    @EntityGraph(attributePaths = "recordType")
     List<Training> findAllByActive(Boolean active);
 
     @Override
-    @EntityGraph(attributePaths = "recordType")
     Optional<Training> findById(UUID id);
 }

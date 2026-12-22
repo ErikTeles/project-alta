@@ -39,8 +39,8 @@ export class Instructors {
   protected readonly createModalOpen = signal(false);
 
   protected readonly instructors = computed<InstructorSummary[]>(() => this.result()?.content ?? []);
-  protected readonly totalElements = computed(() => this.result()?.totalElements ?? 0);
-  protected readonly totalPages = computed(() => this.result()?.totalPages ?? 0);
+  protected readonly totalElements = computed(() => this.result()?.page.totalElements ?? 0);
+  protected readonly totalPages = computed(() => this.result()?.page.totalPages ?? 0);
 
   protected readonly rangeStart = computed(() =>
     this.totalElements() === 0 ? 0 : this.page() * this.pageSize + 1,

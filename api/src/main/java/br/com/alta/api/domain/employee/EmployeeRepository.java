@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,6 +17,10 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
     @Override
     @EntityGraph(attributePaths = {"user", "department", "jobPosition"})
     Optional<Employee> findById(UUID id);
+
+    @EntityGraph(attributePaths = {"user"})
+    @Query("select e from Employee e where e.id in :ids")
+    List<Employee> findAllByIdWithUser(@Param("ids") Collection<UUID> ids);
 
     @Override
     @EntityGraph(attributePaths = {"user", "department", "jobPosition"})
