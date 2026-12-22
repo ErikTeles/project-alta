@@ -1,4 +1,5 @@
 import { InstructorSummary } from './instructor-summary';
+import { PageMetadata } from './page-response';
 
 export interface InstructorListParams {
   q?: string;
@@ -9,11 +10,5 @@ export interface InstructorListParams {
 
 export interface InstructorPageResponse {
   content: InstructorSummary[];
-  totalElements: number;
-  totalPages: number;
-  size: number;
-  number: number;
-  first: boolean;
-  last: boolean;
-  empty: boolean;
+  page: PageMetadata;
 }

@@ -6,6 +6,7 @@ import { Dashboard } from './features/panel/pages/dashboard/dashboard';
 import { SignIn } from './features/auth/sign-in/sign-in';
 import { Employees } from './features/panel/pages/employees/employees';
 import { Instructors } from './features/panel/pages/instructors/instructors';
+import { Agenda } from './features/panel/pages/agenda/agenda';
 
 export const routes: Routes = [
   {
@@ -26,6 +27,10 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         component: Dashboard,
+      },
+      {
+        path: 'agenda',
+        component: Agenda,
       },
       {
         path: 'colaboradores',

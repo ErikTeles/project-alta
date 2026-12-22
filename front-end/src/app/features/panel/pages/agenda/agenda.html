@@ -1,0 +1,98 @@
+<header class="page-header">
+  <div>
+    <h1>Agenda</h1>
+    <p>Turmas de treinamento por horário</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-dark" (click)="openCreateModal()">
+      <i class="ti ti-plus" aria-hidden="true"></i>
+      Nova turma
+    </button>
+  </div>
+</header>
+
+<section class="agenda-layout">
+  <div class="card calendar-card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Calendário de turmas</div>
+        <div class="card-sub">Visualize e selecione um horário para criar uma nova turma</div>
+      </div>
+      @if (loading()) {
+        <span class="status-note">Carregando...</span>
+      }
+      @if (error()) {
+        <button type="button" class="link-btn" (click)="retry()">Erro ao carregar. Tentar novamente</button>
+      }
+    </div>
+
+    <div class="calendar-wrap">
+      <full-calendar #calendar [options]="calendarOptions" [events]="events()"></full-calendar>
+    </div>
+  </div>
+
+  <div class="card detail-card">
+    <div class="card-head">
+      <div>
+        <div class="card-sub">Detalhes</div>
+        <div class="card-title">Turma selecionada</div>
+      </div>
+      @if (selectedSession()) {
+        <button type="button" class="icon-btn" (click)="closeDetail()" aria-label="Fechar detalhes">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      }
+    </div>
+
+    @if (selectedSession(); as session) {
+      <div class="detail-body">
+        <div class="detail-name">{{ session.training.name }}</div>
+        <span class="badge" [class]="statusClass(session.status)">{{ statusLabel(session.status) }}</span>
+
+        <div class="detail-list">
+          <div class="detail-row">
+            <span>Data</span>
+            <b>{{ formatDate(session.date) }}</b>
+          </div>
+          <div class="detail-row">
+            <span>Horário</span>
+            <b>{{ formatTime(session.startTime) }} - {{ formatTime(session.endTime) }}</b>
+          </div>
+          <div class="detail-row">
+            <span>Local</span>
+            <b>{{ session.location || '—' }}</b>
+          </div>
+          <div class="detail-row">
+            <span>Capacidade</span>
+            <b>{{ session.capacity ?? '—' }}</b>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <div class="detail-section-title">Instrutores</div>
+          <div class="chips">
+            @for (instructor of session.instructors; track instructor.id) {
+              <span class="chip">{{ instructor.name }}</span>
+            } @empty {
+              <span class="muted">Nenhum instrutor vinculado.</span>
+            }
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-detail">
+        <i class="ti ti-calendar-event" aria-hidden="true"></i>
+        <p>Selecione uma turma no calendário para ver os detalhes.</p>
+      </div>
+    }
+  </div>
+</section>
+
+<app-training-session-create-modal
+  [open]="createModalOpen()"
+  [initialDate]="createInitialDate()"
+  [initialStartTime]="createInitialStartTime()"
+  [initialEndTime]="createInitialEndTime()"
+  (closed)="closeCreateModal()"
+  (created)="onSessionCreated()"
+/>

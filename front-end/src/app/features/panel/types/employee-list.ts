@@ -1,5 +1,6 @@
 import { EmployeeSituation } from './employee-situation';
 import { EmployeeSummary } from './employee-summary';
+import { PageMetadata } from './page-response';
 
 export interface EmployeeListParams {
   q?: string;
@@ -12,13 +13,7 @@ export interface EmployeeListParams {
 
 export interface EmployeePageResponse {
   content: EmployeeSummary[];
-  totalElements: number;
-  totalPages: number;
-  size: number;
-  number: number;
-  first: boolean;
-  last: boolean;
-  empty: boolean;
+  page: PageMetadata;
 }
 
 export interface EmployeeListSummary {
