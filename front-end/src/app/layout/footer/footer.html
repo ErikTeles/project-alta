@@ -16,7 +16,15 @@
           <ul class="footer__list">
             @for (item of column.items; track item.label) {
               <li class="footer__item">
-                @if (item.href) {
+                @if (item.action === 'mind-map') {
+                  <button
+                    type="button"
+                    class="footer__link footer__link--button"
+                    (click)="openMindMap.emit()"
+                  >
+                    {{ item.label }}
+                  </button>
+                } @else if (item.href) {
                   <a class="footer__link" [href]="item.href">{{ item.label }}</a>
                 } @else {
                   <span class="footer__text">{{ item.label }}</span>

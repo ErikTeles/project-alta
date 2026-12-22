@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 
 interface FooterColumn {
   title: string;
-  items: { label: string; href?: string }[];
+  items: { label: string; href?: string; action?: 'mind-map' }[];
 }
 
 @Component({
@@ -12,6 +12,8 @@ interface FooterColumn {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Footer {
+  readonly openMindMap = output<void>();
+
   readonly year = 2026;
   readonly columns: FooterColumn[] = [
     {
@@ -37,6 +39,7 @@ export class Footer {
         { label: 'ALTA' },
         { label: 'Curso Full Stack — SENAI' },
         { label: 'Equipe de 4 integrantes' },
+        { label: 'Mapa mental', action: 'mind-map' },
       ],
     },
     {

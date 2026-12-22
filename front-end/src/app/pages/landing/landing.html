@@ -2,6 +2,7 @@
 
 <main>
   <app-hero />
+  <app-problem-solution />
   <app-features />
   <app-how-it-works />
   <app-whatsapp-preview />
@@ -10,4 +11,6 @@
   <app-cta />
 </main>
 
-<app-footer />
+<app-footer (openMindMap)="mindMapOpen.set(true)" />
+
+<app-mind-map [open]="mindMapOpen()" (closed)="mindMapOpen.set(false)" />

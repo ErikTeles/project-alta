@@ -78,6 +78,15 @@
   border-radius: var(--border-radius-s);
 }
 
+.footer__link--button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .footer__bottom {
   padding-top: var(--padding-l);
 }
