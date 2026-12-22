@@ -1,0 +1,150 @@
+<app-modal
+  [open]="open()"
+  title="Novo colaborador"
+  subtitle="Cadastre o usuário e o vínculo do colaborador."
+  [closeDisabled]="saving()"
+  (closed)="requestClose()"
+>
+  <form id="employee-create-form" class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (submitError()) {
+      <div class="alert" role="alert">{{ submitError() }}</div>
+    }
+
+    <div class="section">
+      <p class="section-title">Dados pessoais e acesso</p>
+
+      <div class="grid">
+        <label class="field">
+          <span>Nome completo *</span>
+          <input type="text" formControlName="name" placeholder="Nome do colaborador" />
+          @if (name.touched && name.hasError('required')) {
+            <small class="field-error">O nome é obrigatório.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>CPF *</span>
+          <input
+            type="text"
+            formControlName="cpf"
+            inputmode="numeric"
+            maxlength="11"
+            placeholder="Somente números"
+            (input)="onDigitsInput('cpf', $event)"
+          />
+          @if (cpf.touched && cpf.hasError('required')) {
+            <small class="field-error">O CPF é obrigatório.</small>
+          } @else if (cpf.touched && cpf.hasError('pattern')) {
+            <small class="field-error">O CPF deve conter 11 dígitos.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>E-mail *</span>
+          <input type="email" formControlName="email" placeholder="nome@empresa.com" autocomplete="off" />
+          @if (email.touched && email.hasError('required')) {
+            <small class="field-error">O e-mail é obrigatório.</small>
+          } @else if (email.touched && email.hasError('email')) {
+            <small class="field-error">Informe um e-mail válido.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Telefone</span>
+          <input
+            type="text"
+            formControlName="phoneNumber"
+            inputmode="numeric"
+            maxlength="11"
+            placeholder="DDD + número (opcional)"
+            (input)="onDigitsInput('phoneNumber', $event)"
+          />
+          @if (phoneNumber.touched && phoneNumber.hasError('pattern')) {
+            <small class="field-error">O telefone deve conter 11 dígitos.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Data de nascimento</span>
+          <input type="date" formControlName="birthDate" />
+        </label>
+
+        <label class="field">
+          <span>Senha inicial *</span>
+          <div class="password-wrap">
+            <input
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Mínimo 8 caracteres"
+              autocomplete="new-password"
+            />
+            <button type="button" class="toggle-password" (click)="togglePassword()">
+              {{ showPassword() ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+          @if (password.touched && password.hasError('required')) {
+            <small class="field-error">A senha é obrigatória.</small>
+          } @else if (password.touched && password.hasError('minlength')) {
+            <small class="field-error">A senha deve ter no mínimo 8 caracteres.</small>
+          }
+        </label>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-title">Vínculo</p>
+
+      <div class="grid">
+        <label class="field">
+          <span>Data de admissão *</span>
+          <input type="date" formControlName="admissionDate" />
+          @if (admissionDate.touched && admissionDate.hasError('required')) {
+            <small class="field-error">A data de admissão é obrigatória.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Departamento *</span>
+          <select formControlName="departmentId">
+            <option value="">Selecione um departamento</option>
+            @for (department of departments(); track department.id) {
+              <option [value]="department.id">{{ department.name }}</option>
+            }
+          </select>
+          @if (departmentId.touched && departmentId.hasError('required')) {
+            <small class="field-error">Selecione um departamento.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Cargo *</span>
+          <select formControlName="jobPositionId" [attr.disabled]="jobPositionsLoading() ? true : null">
+            <option value="">
+              {{ jobPositionsLoading() ? 'Carregando cargos...' : 'Selecione um cargo' }}
+            </option>
+            @for (position of jobPositions(); track position.id) {
+              <option [value]="position.id">{{ position.name }}</option>
+            }
+          </select>
+          @if (jobPositionsError()) {
+            <small class="field-error">
+              Não foi possível carregar os cargos.
+              <button type="button" class="link-btn" (click)="retryJobPositions()">Tentar novamente</button>
+            </small>
+          } @else if (jobPositionId.touched && jobPositionId.hasError('required')) {
+            <small class="field-error">Selecione um cargo.</small>
+          }
+        </label>
+      </div>
+    </div>
+  </form>
+
+  <div modal-footer class="footer-actions">
+    <button type="button" class="btn btn-ghost" (click)="requestClose()" [disabled]="saving()">
+      Cancelar
+    </button>
+    <button type="submit" form="employee-create-form" class="btn btn-dark" [disabled]="saving()">
+      {{ saving() ? 'Salvando...' : 'Salvar colaborador' }}
+    </button>
+  </div>
+</app-modal>

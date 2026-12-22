@@ -5,6 +5,7 @@ import { PanelLayout } from './features/panel/components/panel-layout/panel-layo
 import { Dashboard } from './features/panel/pages/dashboard/dashboard';
 import { SignIn } from './features/auth/sign-in/sign-in';
 import { Employees } from './features/panel/pages/employees/employees';
+import { Instructors } from './features/panel/pages/instructors/instructors';
 
 export const routes: Routes = [
   {
@@ -29,6 +30,10 @@ export const routes: Routes = [
       {
         path: 'colaboradores',
         component: Employees,
+      },
+      {
+        path: 'instrutores',
+        component: Instructors,
       },
       {
         path: '**',

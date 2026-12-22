@@ -15,9 +15,10 @@ import { DepartmentOption } from '../../types/department-option';
 import { EmployeeListResponse } from '../../types/employee-list';
 import { EmployeeSituation, SituationFilter } from '../../types/employee-situation';
 import { EmployeeSummary } from '../../types/employee-summary';
+import { EmployeeCreateModal } from './components/employee-create-modal/employee-create-modal';
 
 @Component({
-  imports: [],
+  imports: [EmployeeCreateModal],
   selector: 'app-employees',
   styleUrl: './employees.css',
   templateUrl: './employees.html',
@@ -40,6 +41,7 @@ export class Employees {
   protected readonly error = signal(false);
   protected readonly result = signal<EmployeeListResponse | null>(null);
   protected readonly sectors = signal<DepartmentOption[]>([]);
+  protected readonly createModalOpen = signal(false);
 
   protected readonly employees = computed<EmployeeSummary[]>(() => this.result()?.content ?? []);
   protected readonly totalElements = computed(() => this.result()?.totalElements ?? 0);
@@ -93,6 +95,19 @@ export class Employees {
         error: () => this.sectors.set([]),
       });
 
+    this.reload$.next();
+  }
+
+  protected openCreateModal(): void {
+    this.createModalOpen.set(true);
+  }
+
+  protected closeCreateModal(): void {
+    this.createModalOpen.set(false);
+  }
+
+  protected onEmployeeCreated(): void {
+    this.createModalOpen.set(false);
     this.reload$.next();
   }
 

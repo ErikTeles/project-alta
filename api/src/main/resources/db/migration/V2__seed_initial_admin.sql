@@ -1,6 +1,6 @@
 insert into users (id, name, email, password, cpf, role)
 select
-    '00000000-0000-0000-0000-000000000001',
+    gen_random_uuid(),
     'Administrador',
     'admin@alta.local',
     '$2b$10$hOypsDadfR4THQpfyUx.NeSAGHWaKX8Uk9ZhBrI5k77fKRt9dhcvC',

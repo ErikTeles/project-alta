@@ -4,7 +4,7 @@
     <p>{{ summary().totalEmployees }} pessoas em {{ summary().totalDepartments }} setores</p>
   </div>
   <div class="header-actions">
-    <button type="button" class="btn btn-dark" disabled title="Disponível em breve">
+    <button type="button" class="btn btn-dark" (click)="openCreateModal()">
       <i class="ti ti-plus" aria-hidden="true"></i>
       Novo colaborador
     </button>
@@ -172,3 +172,10 @@
     </div>
   </div>
 </section>
+
+<app-employee-create-modal
+  [open]="createModalOpen()"
+  [departments]="sectors()"
+  (closed)="closeCreateModal()"
+  (created)="onEmployeeCreated()"
+/>

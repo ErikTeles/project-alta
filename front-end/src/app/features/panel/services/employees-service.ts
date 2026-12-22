@@ -3,6 +3,7 @@ import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { DepartmentOption } from '../types/department-option';
+import { EmployeeCreateRequest } from '../types/employee-create-request';
 import { EmployeeListParams, EmployeeListResponse } from '../types/employee-list';
 
 @Service()
@@ -33,5 +34,9 @@ export class EmployeesService {
 
   departments(): Observable<DepartmentOption[]> {
     return this.http.get<DepartmentOption[]>(`${this.apiUrl}/departments`);
+  }
+
+  create(payload: EmployeeCreateRequest): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/employees`, payload);
   }
 }
