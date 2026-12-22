@@ -12,7 +12,7 @@ import {
 } from 'rxjs';
 import { EmployeesService } from '../../services/employees-service';
 import { DepartmentOption } from '../../types/department-option';
-import { EmployeeListResponse } from '../../types/employee-list';
+import { EmployeeListSummary, EmployeePageResponse } from '../../types/employee-list';
 import { EmployeeSituation, SituationFilter } from '../../types/employee-situation';
 import { EmployeeSummary } from '../../types/employee-summary';
 import { EmployeeCreateModal } from './components/employee-create-modal/employee-create-modal';
@@ -39,16 +39,14 @@ export class Employees {
 
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
-  protected readonly result = signal<EmployeeListResponse | null>(null);
+  protected readonly result = signal<EmployeePageResponse | null>(null);
   protected readonly sectors = signal<DepartmentOption[]>([]);
   protected readonly createModalOpen = signal(false);
+  protected readonly summary = signal<EmployeeListSummary>({ totalEmployees: 0, totalDepartments: 0 });
 
   protected readonly employees = computed<EmployeeSummary[]>(() => this.result()?.content ?? []);
   protected readonly totalElements = computed(() => this.result()?.totalElements ?? 0);
   protected readonly totalPages = computed(() => this.result()?.totalPages ?? 0);
-  protected readonly summary = computed(
-    () => this.result()?.summary ?? { totalEmployees: 0, totalDepartments: 0 },
-  );
 
   protected readonly rangeStart = computed(() =>
     this.totalElements() === 0 ? 0 : this.page() * this.pageSize + 1,
@@ -95,6 +93,7 @@ export class Employees {
         error: () => this.sectors.set([]),
       });
 
+    this.loadSummary();
     this.reload$.next();
   }
 
@@ -108,6 +107,7 @@ export class Employees {
 
   protected onEmployeeCreated(): void {
     this.createModalOpen.set(false);
+    this.loadSummary();
     this.reload$.next();
   }
 
@@ -154,6 +154,7 @@ export class Employees {
   }
 
   protected retry(): void {
+    this.loadSummary();
     this.reload$.next();
   }
 
@@ -205,6 +206,7 @@ export class Employees {
         situation: situation === 'ALL' ? undefined : situation,
         page: this.page(),
         size: this.pageSize,
+        sort: 'name,asc',
       })
       .pipe(
         tap({
@@ -219,5 +221,12 @@ export class Employees {
         }),
         catchError(() => of(null)),
       );
+  }
+
+  private loadSummary(): void {
+    this.employeesService.summary().subscribe({
+      next: (summary) => this.summary.set(summary),
+      error: () => undefined,
+    });
   }
 }
