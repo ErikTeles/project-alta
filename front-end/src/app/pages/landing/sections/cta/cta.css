@@ -1,0 +1,64 @@
+.cta {
+  padding-block: var(--padding-xxl);
+  background-color: var(--section-dark);
+  scroll-margin-top: var(--padding-xxl);
+}
+
+.cta__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--padding-xxl) var(--padding-l);
+  background-color: var(--ink);
+  background-image:
+    linear-gradient(rgba(17, 17, 17, 0.82), rgba(17, 17, 17, 0.82)),
+    url('/assets/img/foto_fabrica.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: var(--border-radius-xl);
+  border: 1px solid var(--line-dark);
+  color: var(--text-on-dark);
+}
+
+.cta__eyebrow {
+  margin: 0 0 var(--margin-s);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.cta__title {
+  margin: 0;
+  max-width: 48rem;
+  font-family: var(--font-text);
+  font-size: var(--font-size-section-title);
+  font-weight: var(--font-bold);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.cta__description {
+  margin: var(--margin-m) 0 0;
+  max-width: 38rem;
+  font-size: var(--font-size-m);
+  line-height: 1.7;
+  color: var(--text-on-dark-muted);
+}
+
+.cta__actions {
+  margin-top: var(--margin-l);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap-xs);
+}
+
+@media (min-width: 640px) {
+  .cta__inner {
+    padding-block: calc(var(--padding-xxl) + var(--padding-l));
+  }
+}

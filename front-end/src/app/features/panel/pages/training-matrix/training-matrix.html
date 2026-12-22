@@ -1,0 +1,370 @@
+<section class="matrix">
+  <header class="matrix__header">
+    <div class="matrix__heading">
+      <p class="matrix__eyebrow">Gestão de treinamentos</p>
+      <h1 class="matrix__title">Matriz de treinamentos obrigatórios</h1>
+      <p class="matrix__subtitle">
+        Obrigatoriedades por cargo, validade e reciclagem em um só painel.
+      </p>
+    </div>
+
+    <div class="matrix__actions">
+      <button class="matrix__action matrix__action--ghost" type="button" (click)="loadAll()">
+        Atualizar
+      </button>
+      <button class="matrix__action" type="button" (click)="toggleForm()">
+        {{ formOpen() ? 'Fechar cadastro' : 'Nova obrigatoriedade' }}
+      </button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="matrix__feedback matrix__feedback--error" role="alert">{{ error() }}</p>
+  }
+  @if (success()) {
+    <p class="matrix__feedback matrix__feedback--success">{{ success() }}</p>
+  }
+
+  <div class="matrix__tabs" role="tablist" aria-label="Seções da matriz">
+    <button
+      type="button"
+      class="matrix__tab"
+      [class.is-active]="tab() === 'matriz'"
+      [attr.aria-selected]="tab() === 'matriz'"
+      (click)="tab.set('matriz')"
+    >
+      Matriz e indicadores
+    </button>
+    <button
+      type="button"
+      class="matrix__tab"
+      [class.is-active]="tab() === 'regras'"
+      [attr.aria-selected]="tab() === 'regras'"
+      (click)="tab.set('regras')"
+    >
+      Obrigatoriedades ({{ rules().length }})
+    </button>
+  </div>
+
+  @if (tab() === 'matriz') {
+    <div class="kpis">
+      @for (kpi of kpis(); track kpi.label) {
+        <article [class]="'kpi kpi--' + kpi.tone">
+          <span class="kpi__label">{{ kpi.label }}</span>
+          <strong class="kpi__value">{{ kpi.value }}</strong>
+          <span class="kpi__hint">{{ kpi.hint }}</span>
+        </article>
+      }
+    </div>
+
+    @if (!dashboard() && !loading()) {
+      <p class="matrix__empty">Nenhum indicador carregado ainda.</p>
+    }
+
+    <section class="panel">
+      <div class="panel__head">
+        <h2 class="panel__title">Alertas para o RH</h2>
+        <span class="panel__sub">{{ alerts().length }} aviso(s)</span>
+      </div>
+
+      @if (alerts().length) {
+        <ul class="alerts">
+          @for (alert of alerts(); track $index) {
+            <li [class]="'alert alert--' + alert.type.toLowerCase()">
+              <span class="alert__dot" aria-hidden="true"></span>
+              <div class="alert__main">
+                <strong>{{ alert.employeeName }}</strong>
+                <span>{{ alert.trainingName }} · {{ alert.message }}</span>
+              </div>
+              <span class="alert__tag">
+                {{
+                  alert.type === 'VENCIDO'
+                    ? 'Vencido'
+                    : alert.type === 'PROXIMO_VENCIMENTO'
+                      ? 'A vencer'
+                      : 'Pendente'
+                }}
+              </span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="matrix__empty">Sem alertas para os filtros atuais.</p>
+      }
+    </section>
+
+    <form class="filters" (ngSubmit)="applyFilters()">
+      <div class="filters__grid">
+        <label class="field">
+          <span>Unidade</span>
+          <input name="unit" [(ngModel)]="filterModel.unit" placeholder="Ex.: Unidade Sul" />
+        </label>
+
+        <label class="field">
+          <span>Área</span>
+          <input name="area" [(ngModel)]="filterModel.area" placeholder="Ex.: Manutenção" />
+        </label>
+
+        <label class="field">
+          <span>Departamento</span>
+          <select name="departmentId" [(ngModel)]="filterModel.departmentId">
+            <option value="">Todos</option>
+            @for (department of departments(); track department.id) {
+              <option [value]="department.id">{{ department.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Cargo</span>
+          <select name="jobPositionId" [(ngModel)]="filterModel.jobPositionId">
+            <option value="">Todos</option>
+            @for (job of jobPositions(); track job.id) {
+              <option [value]="job.id">{{ job.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Vencimento de</span>
+          <input type="date" name="expirationFrom" [(ngModel)]="filterModel.expirationFrom" />
+        </label>
+
+        <label class="field">
+          <span>Vencimento até</span>
+          <input type="date" name="expirationTo" [(ngModel)]="filterModel.expirationTo" />
+        </label>
+      </div>
+
+      <div class="filters__actions">
+        <button class="btn btn--ghost" type="button" (click)="clearFilters()">Limpar</button>
+        <button class="btn" type="submit">Filtrar</button>
+      </div>
+    </form>
+
+    <section class="panel">
+      <div class="panel__head">
+        <h2 class="panel__title">Matriz por colaborador</h2>
+        <select
+          class="panel__select"
+          aria-label="Filtrar por situação"
+          [ngModel]="statusFilter()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setStatusFilter($event)"
+        >
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+
+      @if (loading()) {
+        <p class="matrix__empty">Carregando matriz…</p>
+      } @else if (filteredEntries().length) {
+        <div class="table-wrap">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Colaborador</th>
+                <th>Cargo</th>
+                <th>Unidade</th>
+                <th>Departamento</th>
+                <th>Área</th>
+                <th>Treinamento</th>
+                <th>Última realização</th>
+                <th>Vencimento</th>
+                <th>Reciclagem</th>
+                <th>Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of filteredEntries(); track row.employeeId + row.mandatoryTrainingId) {
+                <tr>
+                  <td>
+                    <div class="person">
+                      <span class="person__avatar">{{ initials(row.employeeName) }}</span>
+                      <span class="person__main">
+                        <b>{{ row.employeeName }}</b>
+                        <span>{{ row.registration }}</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td>{{ row.jobPosition }}</td>
+                  <td>{{ row.unit || '—' }}</td>
+                  <td>{{ row.department }}</td>
+                  <td>{{ row.area || '—' }}</td>
+                  <td>{{ row.trainingName }}</td>
+                  <td>{{ formatDate(row.lastCompletionDate) }}</td>
+                  <td>{{ formatDate(row.expirationDate) }}</td>
+                  <td>{{ formatDate(row.nextRecyclingDate) }}</td>
+                  <td>
+                    <span [class]="'badge badge--' + statusMeta[row.status].tone">
+                      {{ statusMeta[row.status].label }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="matrix__empty">
+          Nenhum registro encontrado. Cadastre uma obrigatoriedade ou ajuste os filtros.
+        </p>
+      }
+    </section>
+  }
+
+  @if (tab() === 'regras') {
+    @if (formOpen()) {
+      <form class="rule-form" (ngSubmit)="saveRule()">
+        <div class="rule-form__head">
+          <h2>Nova obrigatoriedade</h2>
+          <button class="btn btn--ghost" type="button" (click)="toggleForm()">Cancelar</button>
+        </div>
+
+        <div class="rule-form__grid">
+          <label class="field field--wide">
+            <span>Treinamento *</span>
+            <select name="trainingId" [(ngModel)]="form.trainingId" required>
+              <option value="">Selecione…</option>
+              @for (training of trainings(); track training.id) {
+                <option [value]="training.id">{{ training.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field field--wide">
+            <span>Objetivo</span>
+            <textarea name="objective" rows="2" [(ngModel)]="form.objective"></textarea>
+          </label>
+
+          <label class="field field--wide">
+            <span>Público-alvo</span>
+            <input
+              name="audience"
+              [(ngModel)]="form.audience"
+              placeholder="Ex.: operadores de manutenção"
+            />
+          </label>
+
+          <label class="field">
+            <span>Unidade</span>
+            <input name="unit" [(ngModel)]="form.unit" placeholder="Ex.: Unidade Sul" />
+          </label>
+
+          <label class="field">
+            <span>Área</span>
+            <input name="area" [(ngModel)]="form.area" placeholder="Ex.: Manutenção" />
+          </label>
+
+          <label class="field">
+            <span>Departamento</span>
+            <select name="departmentId" [(ngModel)]="form.departmentId">
+              <option value="">Qualquer</option>
+              @for (department of departments(); track department.id) {
+                <option [value]="department.id">{{ department.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Cargo / função</span>
+            <select name="jobPositionId" [(ngModel)]="form.jobPositionId">
+              <option value="">Qualquer</option>
+              @for (job of jobPositions(); track job.id) {
+                <option [value]="job.id">{{ job.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Validade (meses)</span>
+            <input
+              type="number"
+              min="1"
+              name="validityMonths"
+              [(ngModel)]="form.validityMonths"
+              placeholder="Sem validade"
+            />
+          </label>
+
+          <label class="field">
+            <span>Reciclagem (meses)</span>
+            <input
+              type="number"
+              min="1"
+              name="recyclingMonths"
+              [(ngModel)]="form.recyclingMonths"
+              placeholder="Não configurada"
+            />
+          </label>
+
+          <label class="field">
+            <span>Carga horária mínima (h)</span>
+            <input type="number" min="0" name="minWorkloadHours" [(ngModel)]="form.minWorkloadHours" />
+          </label>
+
+          <label class="field">
+            <span>Alerta com antecedência (dias)</span>
+            <input type="number" min="0" name="alertDaysBefore" [(ngModel)]="form.alertDaysBefore" />
+          </label>
+        </div>
+
+        <div class="rule-form__switches">
+          <label class="switch">
+            <input type="checkbox" name="appliesToAll" [(ngModel)]="form.appliesToAll" />
+            <span>Aplicar a todos os colaboradores</span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" name="active" [(ngModel)]="form.active" />
+            <span>Regra ativa</span>
+          </label>
+        </div>
+
+        <div class="rule-form__actions">
+          <button class="btn" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Salvando…' : 'Salvar obrigatoriedade' }}
+          </button>
+        </div>
+      </form>
+    }
+
+    <div class="rules">
+      @for (rule of rules(); track rule.id) {
+        <article class="rule" [class.rule--inactive]="!rule.active">
+          <div class="rule__head">
+            <div>
+              <h3 class="rule__title">{{ rule.trainingName }}</h3>
+              <p class="rule__audience">{{ audienceLabel(rule) }}</p>
+            </div>
+            <span [class]="rule.active ? 'badge badge--ok' : 'badge badge--muted'">
+              {{ rule.active ? 'Ativa' : 'Inativa' }}
+            </span>
+          </div>
+
+          <dl class="rule__meta">
+            <div>
+              <dt>Validade</dt>
+              <dd>{{ rule.validityMonths ? rule.validityMonths + ' meses' : 'Sem validade' }}</dd>
+            </div>
+            <div>
+              <dt>Reciclagem</dt>
+              <dd>{{ rule.recyclingMonths ? rule.recyclingMonths + ' meses' : 'Não configurada' }}</dd>
+            </div>
+            <div>
+              <dt>Alerta</dt>
+              <dd>{{ rule.alertDaysBefore }} dias antes</dd>
+            </div>
+            <div>
+              <dt>Unidade / área</dt>
+              <dd>{{ rule.unit || 'Todas' }} · {{ rule.area || 'Todas' }}</dd>
+            </div>
+          </dl>
+        </article>
+      } @empty {
+        <p class="matrix__empty">Nenhuma obrigatoriedade cadastrada.</p>
+      }
+    </div>
+  }
+</section>

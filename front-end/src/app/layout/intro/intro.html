@@ -1,0 +1,38 @@
+@if (visible()) {
+  <div
+    class="intro"
+    [class.is-closing]="closing()"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Abertura ALTA"
+    (keydown.escape)="close()"
+  >
+    <video
+      #video
+      class="intro__video"
+      src="/assets/video-alta.mp4"
+      autoplay
+      [muted]="true"
+      playsinline
+      preload="auto"
+      (playing)="onPlaying()"
+      (timeupdate)="onTimeUpdate($event)"
+      (ended)="close()"
+      (error)="close()"
+    ></video>
+
+    @if (needsInteraction()) {
+      <button type="button" class="intro__play" aria-label="Reproduzir vídeo" (click)="play()">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M8 5.5 19 12 8 18.5v-13Z" fill="currentColor" />
+        </svg>
+      </button>
+    }
+
+    <div class="intro__progress" aria-hidden="true">
+      <span class="intro__progress-bar" [style.width.%]="progress()"></span>
+    </div>
+
+    <button #skip type="button" class="intro__skip" (click)="close()">Pular introdução</button>
+  </div>
+}

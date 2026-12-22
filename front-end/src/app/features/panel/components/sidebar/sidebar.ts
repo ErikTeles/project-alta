@@ -16,8 +16,10 @@ interface NavItem {
 export class Sidebar {
   readonly managementItems: NavItem[] = [
     { link: 'dashboard', icon: 'ti-layout-grid', label: 'Dashboard' },
+    { link: 'matriz-treinamentos', icon: '', label: 'Matriz de Treinamentos' },
     { link: 'agenda', icon: 'ti-calendar', label: 'Agenda' },
     { link: 'presenca', icon: 'ti-user-check', label: 'Presença' },
+    { link: 'agenda', icon: '', label: 'Agenda' },
   ];
 
   readonly registrationItems: NavItem[] = [

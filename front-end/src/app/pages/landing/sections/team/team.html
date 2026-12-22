@@ -1,0 +1,23 @@
+<section class="team" id="equipe" aria-labelledby="team-title">
+  <div class="team__inner container">
+    <div class="team__header">
+      <p class="team__eyebrow">Equipe</p>
+      <h2 class="team__title" id="team-title">Quem está construindo o ALTA</h2>
+      <p class="team__lead">
+        Projeto desenvolvido por quatro integrantes do curso Full Stack do SENAI.
+      </p>
+    </div>
+
+    <div class="team__grid">
+      @for (member of members; track member.name) {
+        <article class="team-card">
+          <div class="team-card__avatar" aria-hidden="true">
+            <span class="team-card__initials">{{ member.initials }}</span>
+          </div>
+          <h3 class="team-card__name">{{ member.name }}</h3>
+          <p class="team-card__role">{{ member.role }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>

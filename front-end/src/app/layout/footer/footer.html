@@ -1,0 +1,58 @@
+<footer class="footer">
+  <div class="footer__inner container">
+    <div class="footer__brand">
+      <p class="footer__logo">ALTA</p>
+      <p class="footer__tagline">Treinamento certo, hora certa.</p>
+      <p class="footer__description">
+        Plataforma web para agendamento de treinamentos industriais, com alertas automáticos e
+        controle de presença.
+      </p>
+    </div>
+
+    <div class="footer__columns">
+      @for (column of columns; track column.title) {
+        <div class="footer__column">
+          <h3 class="footer__heading">{{ column.title }}</h3>
+          <ul class="footer__list">
+            @for (item of column.items; track item.label) {
+              <li class="footer__item">
+                @if (item.action === 'mind-map') {
+                  <button
+                    type="button"
+                    class="footer__link footer__link--button"
+                    (click)="openMindMap.emit()"
+                  >
+                    {{ item.label }}
+                  </button>
+                } @else if (item.href) {
+                  <a class="footer__link" [href]="item.href">{{ item.label }}</a>
+                } @else {
+                  <span class="footer__text">{{ item.label }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="footer__bottom container">
+    <p class="footer__copy">© {{ year }} ALTA. Projeto acadêmico do curso Full Stack do SENAI.</p>
+
+    <a
+      class="footer__repo"
+      href="https://github.com/ErikTeles/project-alta"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path
+          d="M12 3a9 9 0 0 0-2.85 17.54c.45.08.62-.2.62-.44v-1.7c-2.5.54-3.03-1.06-3.03-1.06-.41-1.04-1-1.32-1-1.32-.82-.56.06-.55.06-.55.9.06 1.38.93 1.38.93.8 1.38 2.11.98 2.62.75.08-.58.31-.98.57-1.2-2-.23-4.1-1-4.1-4.45 0-.98.35-1.79.93-2.42-.1-.23-.4-1.15.08-2.4 0 0 .76-.24 2.48.92a8.6 8.6 0 0 1 4.52 0c1.72-1.16 2.48-.92 2.48-.92.48 1.25.18 2.17.09 2.4.58.63.92 1.44.92 2.42 0 3.46-2.1 4.22-4.1 4.44.32.28.6.82.6 1.66v2.46c0 .24.17.53.63.44A9 9 0 0 0 12 3Z"
+          fill="currentColor"
+        />
+      </svg>
+      <span>github.com/ErikTeles/project-alta</span>
+    </a>
+  </div>
+</footer>
