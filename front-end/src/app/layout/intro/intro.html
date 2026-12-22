@@ -7,23 +7,22 @@
     aria-label="Abertura ALTA"
     (keydown.escape)="close()"
   >
+    <video
+      class="intro__video"
+      src="/assets/video-alta.mp4"
+      autoplay
+      muted
+      playsinline
+      preload="auto"
+      (timeupdate)="onTimeUpdate($event)"
+      (ended)="close()"
+      (error)="close()"
+    ></video>
+
+    <div class="intro__shade" aria-hidden="true"></div>
+
     <div class="intro__content">
       <p class="intro__brand">ALTA</p>
-
-      <div class="intro__video-frame">
-        <video
-          class="intro__video"
-          src="/assets/video-alta.mp4"
-          autoplay
-          muted
-          playsinline
-          preload="auto"
-          (timeupdate)="onTimeUpdate($event)"
-          (ended)="close()"
-          (error)="close()"
-        ></video>
-      </div>
-
       <p class="intro__tagline">Treinamento certo, hora certa.</p>
     </div>
 
