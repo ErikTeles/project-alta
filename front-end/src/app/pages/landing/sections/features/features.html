@@ -1,0 +1,77 @@
+<section class="features" id="recursos" aria-labelledby="features-title">
+  <div class="features__inner container">
+    <div class="features__header">
+      <p class="features__eyebrow">Recursos</p>
+      <h2 class="features__title" id="features-title">O que o ALTA organiza para você</h2>
+      <p class="features__lead">
+        Da convocação ao registro de presença, o sistema cuida do que costuma virar planilha e
+        mensagem solta.
+      </p>
+    </div>
+
+    <div class="features__grid">
+      @for (card of cards; track card.title) {
+        <article class="feature-card">
+          <div class="feature-card__icon" aria-hidden="true">
+            @switch (card.icon) {
+              @case ('bell') {
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M12 4a4 4 0 0 0-4 4v2.5L6.5 13v1h11v-1L16 10.5V8a4 4 0 0 0-4-4Z"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M9.5 14a2.7 2.7 0 0 0 5 0"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              }
+              @case ('calendar') {
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect
+                    x="4"
+                    y="6"
+                    width="16"
+                    height="14"
+                    rx="2"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    d="M8 4v4M16 4v4M4 10h16"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              }
+              @case ('check') {
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M9 11.5 11 13.5 15.5 9"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  />
+                </svg>
+              }
+            }
+          </div>
+          <h3 class="feature-card__title">{{ card.title }}</h3>
+          <p class="feature-card__description">{{ card.description }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>

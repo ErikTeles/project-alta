@@ -3,6 +3,7 @@ import { authGuard } from './core/auth/auth-guard';
 import { guestGuard } from './core/auth/guest-guard';
 import { PanelLayout } from './features/panel/components/panel-layout/panel-layout';
 import { Dashboard } from './features/panel/pages/dashboard/dashboard';
+import { Landing } from './pages/landing/landing';
 import { SignIn } from './features/auth/sign-in/sign-in';
 import { Employees } from './features/panel/pages/employees/employees';
 import { Instructors } from './features/panel/pages/instructors/instructors';
@@ -13,6 +14,11 @@ import { Trainings } from './features/panel/pages/trainings/trainings';
 export const routes: Routes = [
   {
     path: '',
+    component: Landing,
+    pathMatch: 'full',
+  },
+  {
+    path: 'entrar',
     redirectTo: 'login',
     pathMatch: 'full',
   },

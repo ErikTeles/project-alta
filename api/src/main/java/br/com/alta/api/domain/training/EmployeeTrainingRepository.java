@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface EmployeeTrainingRepository extends JpaRepository<EmployeeTraining, UUID> {
+
     boolean existsByEmployeeId(UUID employeeId);
 
     @EntityGraph(attributePaths = {"employee.user", "employee.department", "trainingSession"})

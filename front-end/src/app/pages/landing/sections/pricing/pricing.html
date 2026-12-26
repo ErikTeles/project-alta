@@ -1,0 +1,114 @@
+<section class="pricing" id="planos" aria-labelledby="pricing-title">
+  <div class="pricing__inner container">
+    <header class="pricing__header">
+      <p class="pricing__eyebrow">Planos</p>
+      <h2 class="pricing__title" id="pricing-title">Um plano para cada tamanho de operação</h2>
+      <p class="pricing__lead">
+        Do controle de NRs de uma unidade à gestão de várias filiais. Sem fidelidade e sem
+        planilha.
+      </p>
+
+      <div class="pricing__toggle" role="group" aria-label="Período de cobrança">
+        <button
+          type="button"
+          class="pricing__toggle-option"
+          [class.is-active]="billing() === 'monthly'"
+          [attr.aria-pressed]="billing() === 'monthly'"
+          (click)="setBilling('monthly')"
+        >
+          Mensal
+        </button>
+        <button
+          type="button"
+          class="pricing__toggle-option"
+          [class.is-active]="billing() === 'annual'"
+          [attr.aria-pressed]="billing() === 'annual'"
+          (click)="setBilling('annual')"
+        >
+          Anual
+          <span class="pricing__toggle-badge">economize 2 meses</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="pricing__grid">
+      @for (plan of plans; track plan.name) {
+        <article class="plan" [class.plan--highlight]="plan.highlighted">
+          <div class="plan__head">
+            <h3 class="plan__name">{{ plan.name }}</h3>
+            @if (plan.badge) {
+              <span class="plan__badge">{{ plan.badge }}</span>
+            }
+          </div>
+
+          <p class="plan__description">{{ plan.description }}</p>
+
+          @if (plan.priceMonthly !== null) {
+            <p class="plan__price">
+              <span class="plan__currency">R$</span>
+              <span class="plan__amount">{{ priceFor(plan) }}</span>
+              <span class="plan__period">/mês</span>
+            </p>
+            <p class="plan__billing-note">
+              {{ billing() === 'annual' ? 'cobrado anualmente' : 'cobrado mensalmente' }}
+            </p>
+          } @else {
+            <p class="plan__price">
+              <span class="plan__amount plan__amount--text">{{ plan.priceLabel }}</span>
+            </p>
+            <p class="plan__billing-note">proposta sob medida</p>
+          }
+
+          <p class="plan__limit">{{ plan.limit }}</p>
+
+          <ul class="plan__features">
+            @for (feature of plan.features; track feature) {
+              <li class="plan__feature">
+                <span class="plan__check" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="m5 12 5 5L20 7"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                {{ feature }}
+              </li>
+            }
+          </ul>
+
+          <a
+            appButton
+            [variant]="plan.variant"
+            [icon]="plan.icon"
+            class="plan__cta"
+            [href]="plan.href"
+          >
+            {{ plan.cta }}
+          </a>
+        </article>
+      }
+    </div>
+
+    <p class="pricing__note">
+      Preço por empresa, não por usuário · Implantação inclusa · Sem fidelidade · Valores em reais.
+    </p>
+
+    <div class="pricing__faq">
+      <h3 class="pricing__faq-title">Perguntas sobre cobrança</h3>
+
+      @for (item of faqs; track item.question) {
+        <details class="faq">
+          <summary class="faq__question">
+            {{ item.question }}
+            <span class="faq__icon" aria-hidden="true"></span>
+          </summary>
+          <p class="faq__answer">{{ item.answer }}</p>
+        </details>
+      }
+    </div>
+  </div>
+</section>

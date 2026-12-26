@@ -1,0 +1,88 @@
+<section class="how-it-works" id="como-funciona" aria-labelledby="how-it-works-title">
+  <div class="how-it-works__inner container">
+    <div class="how-it-works__header">
+      <p class="how-it-works__eyebrow">Como funciona</p>
+      <h2 class="how-it-works__title" id="how-it-works-title">
+        Do agendamento à presença confirmada
+      </h2>
+      <p class="how-it-works__lead">
+        O ALTA organiza o fluxo do treinamento industrial sem depender de planilhas paralelas.
+      </p>
+    </div>
+
+    <div class="how-it-works__grid">
+      @for (step of steps; track step.label) {
+        <article class="step-card">
+          <div class="step-card__preview" aria-hidden="true">
+            @if (step.preview === 'schedule') {
+              <div class="preview-schedule">
+                <div class="preview-schedule__header">
+                  <span class="preview-schedule__title">Agenda da semana</span>
+                  <span class="preview-schedule__badge">Turno B</span>
+                </div>
+                <div class="preview-schedule__row">
+                  <span class="preview-schedule__time">08:00</span>
+                  <div class="preview-schedule__event">
+                    <span class="preview-schedule__name">NR-35 · Trabalho em altura</span>
+                    <span class="preview-schedule__meta">Sala 2 · Instrutor: Carlos</span>
+                  </div>
+                </div>
+                <div class="preview-schedule__row">
+                  <span class="preview-schedule__time">13:30</span>
+                  <div class="preview-schedule__event preview-schedule__event--muted">
+                    <span class="preview-schedule__name">NR-10 · Segurança elétrica</span>
+                    <span class="preview-schedule__meta">Sala 1 · Instrutor: Renata</span>
+                  </div>
+                </div>
+                <div class="preview-schedule__row">
+                  <span class="preview-schedule__time">16:00</span>
+                  <div class="preview-schedule__event preview-schedule__event--soft">
+                    <span class="preview-schedule__name">Integração de novos colaboradores</span>
+                    <span class="preview-schedule__meta">Auditório · Instrutor: Equipe SST</span>
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <div class="preview-status">
+                <div class="preview-status__metrics">
+                  <div class="preview-status__metric">
+                    <span class="preview-status__value">18</span>
+                    <span class="preview-status__label">Confirmados</span>
+                  </div>
+                  <div class="preview-status__metric">
+                    <span class="preview-status__value">3</span>
+                    <span class="preview-status__label">Pendentes</span>
+                  </div>
+                  <div class="preview-status__metric">
+                    <span class="preview-status__value">2</span>
+                    <span class="preview-status__label">NRs a vencer</span>
+                  </div>
+                </div>
+                <ul class="preview-status__list">
+                  <li class="preview-status__item">
+                    <span class="preview-status__name">João Silva</span>
+                    <span class="preview-status__pill preview-status__pill--ok">Confirmou</span>
+                  </li>
+                  <li class="preview-status__item">
+                    <span class="preview-status__name">Maria Souza</span>
+                    <span class="preview-status__pill preview-status__pill--pending">Pendente</span>
+                  </li>
+                  <li class="preview-status__item">
+                    <span class="preview-status__name">Ana Lima</span>
+                    <span class="preview-status__pill preview-status__pill--warn">NR vence em 7 dias</span>
+                  </li>
+                </ul>
+              </div>
+            }
+          </div>
+
+          <div class="step-card__body">
+            <p class="step-card__label">{{ step.label }}</p>
+            <h3 class="step-card__title">{{ step.title }}</h3>
+            <p class="step-card__description">{{ step.description }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>

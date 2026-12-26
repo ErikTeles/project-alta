@@ -1,0 +1,90 @@
+<section class="problem-solution" id="problema" aria-labelledby="problem-solution-title">
+  <div class="problem-solution__inner container">
+    <div class="problem-solution__content">
+      <p class="problem-solution__eyebrow">Do caos à agenda</p>
+      <h2 class="problem-solution__title" id="problem-solution-title">
+        Precisa organizar turno, capacitação, instrutor e sala?
+      </h2>
+      <p class="problem-solution__subtitle">
+        Use o ALTA e deixe de lidar com faltas, conflitos de agenda, certificados vencidos e falta
+        de controle.
+      </p>
+
+      <a
+        appButton
+        variant="accent"
+        icon="arrow-down"
+        href="#como-funciona"
+        class="problem-solution__cta"
+      >
+        Ver como funciona
+      </a>
+
+      <ul class="problem-solution__list">
+        @for (problem of problems; track problem) {
+          <li class="problem-solution__item">
+            <span class="problem-solution__check" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 12.5 10 16.5 18 8"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            {{ problem }}
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div #panel class="problem-solution__panel" [class.is-organized]="organized()">
+      <div class="problem-solution__panel-head">
+        <span class="problem-solution__panel-dot" aria-hidden="true"></span>
+        <span class="problem-solution__panel-title">
+          {{ organized() ? 'Agenda ALTA' : 'Agenda manual' }}
+        </span>
+        <span class="problem-solution__panel-status">
+          {{ organized() ? 'Organizado' : 'Atenção' }}
+        </span>
+      </div>
+
+      <div class="problem-solution__stage" aria-hidden="true">
+        <ul class="problem-solution__messy">
+          @for (item of messyItems; track item) {
+            <li class="messy-card">
+              <span class="messy-card__icon">!</span>
+              <span>{{ item }}</span>
+            </li>
+          }
+        </ul>
+
+        <ul class="problem-solution__clean">
+          @for (card of organizedCards; track card.title) {
+            <li class="clean-card">
+              <span class="clean-card__icon">✓</span>
+              <span class="clean-card__body">
+                <span class="clean-card__title">{{ card.title }}</span>
+                <span class="clean-card__meta">{{ card.meta }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <ul class="problem-solution__chips" aria-hidden="true">
+        @for (chip of chips; track chip) {
+          <li class="problem-chip">{{ chip }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

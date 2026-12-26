@@ -1,0 +1,189 @@
+<dialog
+  #dialog
+  class="mind-map"
+  aria-labelledby="mind-map-title"
+  (close)="onDialogClose()"
+  (click)="onBackdropClick($event)"
+>
+  <div class="mind-map__panel">
+    <button type="button" class="mind-map__close" aria-label="Fechar mapa mental" (click)="close()">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path
+          d="m6 6 12 12M18 6 6 18"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+
+    <header class="mind-map__header">
+      <p class="mind-map__eyebrow">Visão geral</p>
+      <h2 class="mind-map__title" id="mind-map-title">Mapa mental do projeto</h2>
+      <p class="mind-map__lead">
+        Entenda em poucos segundos o problema, a solução, o diferencial e a estrutura do ALTA.
+      </p>
+    </header>
+
+    <div class="mind-map__canvas">
+      <div class="mind-map__core">
+        <span class="mind-map__core-mark" aria-hidden="true">A</span>
+        <p class="mind-map__core-name">ALTA</p>
+        <p class="mind-map__core-tagline">Treinamento certo, hora certa.</p>
+      </div>
+
+      @for (node of nodes; track node.id; let index = $index) {
+        <article
+          class="mind-map__card"
+          [class.is-selected]="selected() === node.id"
+          [attr.data-node]="node.id"
+          [style.--index]="index"
+        >
+          <button
+            type="button"
+            class="mind-map__trigger"
+            [attr.aria-expanded]="selected() === node.id"
+            [attr.aria-controls]="'mind-map-details-' + node.id"
+            (click)="select(node.id)"
+          >
+            <span class="mind-map__icon" aria-hidden="true">
+              @switch (node.icon) {
+                @case ('alert') {
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="M12 4 3.5 19h17L12 4Z"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M12 9.5v4"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                    <circle cx="12" cy="16" r="0.9" fill="currentColor" />
+                  </svg>
+                }
+                @case ('solution') {
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V16h5.4v-.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                }
+                @case ('compare') {
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect
+                      x="4"
+                      y="4"
+                      width="11"
+                      height="11"
+                      rx="2"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                    <rect
+                      x="9"
+                      y="9"
+                      width="11"
+                      height="11"
+                      rx="2"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                  </svg>
+                }
+                @case ('spark') {
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                }
+                @case ('cost') {
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse
+                      cx="12"
+                      cy="6.5"
+                      rx="6.5"
+                      ry="2.5"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M5.5 6.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M5.5 11.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                  </svg>
+                }
+                @case ('screen') {
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="12"
+                      rx="2"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M9 20h6M12 16v4"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                }
+                @case ('stack') {
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                }
+              }
+            </span>
+
+            <span class="mind-map__heading">
+              <span class="mind-map__card-title">{{ node.title }}</span>
+              <span class="mind-map__count">{{ node.items.length }} tópicos</span>
+            </span>
+
+            <span class="mind-map__state" aria-hidden="true">
+              <span class="mind-map__chevron"></span>
+            </span>
+          </button>
+
+          @if (selected() === node.id) {
+            <div class="mind-map__details" [id]="'mind-map-details-' + node.id">
+              <ul class="mind-map__list">
+                @for (item of node.items; track item) {
+                  <li class="mind-map__item">{{ item }}</li>
+                }
+              </ul>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  </div>
+</dialog>

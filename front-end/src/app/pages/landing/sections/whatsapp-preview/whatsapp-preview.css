@@ -1,0 +1,306 @@
+.whatsapp-preview {
+  padding-block: var(--padding-xxl);
+  background-color: var(--bg-light);
+  scroll-margin-top: var(--padding-xxl);
+}
+
+.whatsapp-preview__inner {
+  display: grid;
+  gap: var(--gap-xl);
+  align-items: center;
+}
+
+.whatsapp-preview__eyebrow {
+  margin: 0 0 var(--margin-xs);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.whatsapp-preview__title {
+  margin: 0;
+  max-width: 32rem;
+  font-family: var(--font-text);
+  font-size: var(--font-size-section-title);
+  font-weight: var(--font-bold);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.whatsapp-preview__description {
+  margin: var(--margin-m) 0 0;
+  max-width: 34rem;
+  font-size: var(--font-size-m);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.whatsapp-preview__points {
+  margin: var(--margin-l) 0 0;
+  padding-left: var(--padding-m);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+  color: var(--text-secondary);
+  font-size: var(--font-size-s);
+  line-height: 1.6;
+}
+
+.whatsapp-preview__point::marker {
+  color: var(--accent-text);
+}
+
+.whatsapp-preview__device {
+  display: flex;
+  justify-content: center;
+}
+
+.phone {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 20rem);
+  aspect-ratio: 9 / 19.5;
+  padding: 0.5rem;
+  background-color: #0b0b0c;
+  border: 1px solid #0b0b0c;
+  border-radius: var(--border-radius-xxl);
+  box-shadow: 0 24px 60px rgba(17, 17, 17, 0.18);
+}
+
+.phone__top {
+  display: flex;
+  justify-content: center;
+  padding: var(--padding-xs) 0 var(--padding-s);
+}
+
+.phone__speaker {
+  width: 4rem;
+  height: 0.35rem;
+  background-color: #3a3a38;
+  border-radius: var(--border-radius-pill);
+}
+
+.phone__screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background-color: #efeae2;
+  border-radius: var(--border-radius-xl);
+  overflow: hidden;
+}
+
+.phone__status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.85rem 0.25rem;
+  font-size: 0.65rem;
+  font-weight: var(--font-medium);
+  color: #ffffff;
+  background-color: #075e54;
+}
+
+.phone__status-icons {
+  letter-spacing: 0.06em;
+}
+
+.phone__chat-header {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-s);
+  padding: 0.35rem 0.7rem 0.6rem;
+  color: #ffffff;
+  background-color: #008069;
+}
+
+.phone__back {
+  font-size: 1.5rem;
+  line-height: 1;
+  margin-top: -0.2rem;
+}
+
+.phone__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-bold);
+  color: #ffffff;
+  background-color: #00a884;
+  border-radius: var(--border-radius-pill);
+}
+
+.phone__chat-meta {
+  min-width: 0;
+}
+
+.phone__chat-name {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: var(--font-bold);
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.phone__chat-status {
+  display: block;
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.phone__chat-icons {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.phone__chat-icons svg {
+  width: 1rem;
+  height: 1rem;
+  display: block;
+}
+
+.phone__messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0.6rem 1rem;
+  background-color: #efeae2;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.phone__date {
+  align-self: center;
+  margin-bottom: 0.25rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.6rem;
+  font-weight: var(--font-medium);
+  letter-spacing: 0.04em;
+  color: #54656f;
+  background-color: #ffffff;
+  border-radius: 0.35rem;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+}
+
+.phone__bubble {
+  position: relative;
+  max-width: 16.5rem;
+  padding: 0.45rem 0.55rem 0.3rem;
+  background-color: #ffffff;
+  border-radius: 0.5rem;
+  border-top-left-radius: 0;
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13);
+}
+
+.phone__bubble::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -6px;
+  border-top: 8px solid #ffffff;
+  border-left: 8px solid transparent;
+}
+
+.phone__message {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #111b21;
+}
+
+.phone__message strong {
+  color: inherit;
+  font-weight: var(--font-bold);
+}
+
+.phone__message--question {
+  margin-top: 0.35rem;
+  color: #667781;
+}
+
+.phone__time {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.6rem;
+  color: #667781;
+  text-align: right;
+}
+
+.phone__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-width: 16.5rem;
+}
+
+.phone__action {
+  padding: 0.55rem var(--padding-m);
+  font-family: var(--font-text);
+  font-size: 0.75rem;
+  font-weight: var(--font-medium);
+  color: #00a884;
+  background-color: #ffffff;
+  border: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13);
+  cursor: default;
+}
+
+.phone__action--confirm {
+  color: #111b21;
+  background-color: #d9fdd3;
+}
+
+.phone__composer {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.5rem 0.6rem;
+}
+
+.phone__composer-field {
+  flex: 1;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.72rem;
+  color: #8696a0;
+  background-color: #ffffff;
+  border-radius: var(--border-radius-pill);
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13);
+}
+
+.phone__composer-mic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex-shrink: 0;
+  color: #ffffff;
+  background-color: #00a884;
+  border-radius: var(--border-radius-pill);
+}
+
+.phone__composer-mic svg {
+  width: 1rem;
+  height: 1rem;
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .whatsapp-preview__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .whatsapp-preview__device {
+    justify-content: flex-end;
+  }
+}

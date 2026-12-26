@@ -1,0 +1,417 @@
+.mind-map {
+  width: min(72rem, calc(100vw - 2rem));
+  max-width: 100%;
+  max-height: min(88vh, 60rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-xl);
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.mind-map::backdrop {
+  background-color: rgba(17, 17, 17, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.mind-map__panel {
+  position: relative;
+  max-height: min(88vh, 60rem);
+  padding: var(--padding-xl) var(--padding-l);
+  border-radius: var(--border-radius-xl);
+  background-color: var(--bg-light);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mind-map__close {
+  position: absolute;
+  top: var(--padding-s);
+  right: var(--padding-s);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--border-radius-pill);
+  background-color: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.mind-map__close:hover {
+  border-color: var(--text-3);
+}
+
+.mind-map__close:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.mind-map__close svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.mind-map__header {
+  max-width: 42rem;
+  margin-inline: auto;
+  margin-bottom: var(--margin-xl);
+  text-align: center;
+}
+
+.mind-map__eyebrow {
+  margin: 0 0 var(--margin-xs);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.mind-map__title {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--font-size-section-title);
+  font-weight: var(--font-bold);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.mind-map__lead {
+  margin: var(--margin-s) 0 0;
+  font-size: var(--font-size-m);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Entrada suave ao abrir */
+.mind-map[open] .mind-map__header,
+.mind-map[open] .mind-map__canvas {
+  animation: mind-map-section-in 0.45s ease both;
+}
+
+.mind-map[open] .mind-map__card {
+  animation: mind-map-card-in 0.45s ease both;
+  animation-delay: calc(0.12s + var(--index, 0) * 55ms);
+}
+
+@keyframes mind-map-section-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mind-map-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mind-map__canvas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-m);
+}
+
+/* Núcleo */
+.mind-map__core {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: var(--padding-l);
+  background-color: var(--ink);
+  border: 1px solid var(--line-dark);
+  border-radius: var(--border-radius-xl);
+  color: var(--text-on-dark);
+  text-align: center;
+}
+
+.mind-map__core-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: var(--margin-xs);
+  border-radius: var(--border-radius-pill);
+  background-color: var(--accent);
+  color: var(--ink);
+  font-size: var(--font-size-m);
+  font-weight: var(--font-bold);
+}
+
+.mind-map__core-name {
+  margin: 0;
+  font-size: var(--font-size-l);
+  font-weight: var(--font-bold);
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+}
+
+.mind-map__core-tagline {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  color: var(--text-on-dark-muted);
+}
+
+/* Cards */
+.mind-map__card {
+  position: relative;
+  min-width: 0;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--border-radius-l);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.mind-map__card:hover {
+  border-color: var(--text-3);
+}
+
+.mind-map__card.is-selected {
+  border-color: var(--accent-text);
+  box-shadow: inset 3px 0 0 var(--accent-text);
+}
+
+.mind-map__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-s);
+  width: 100%;
+  padding: var(--padding-m);
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mind-map__trigger:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+}
+
+.mind-map__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--border-radius-m);
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.mind-map__icon svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.mind-map__card.is-selected .mind-map__icon {
+  background-color: var(--accent-text);
+  color: var(--surface);
+}
+
+.mind-map__heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.mind-map__card-title {
+  font-size: var(--font-size-s);
+  font-weight: var(--font-bold);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.mind-map__count {
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.mind-map__state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gap-xs);
+  color: var(--text-3);
+}
+
+.mind-map__chevron {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.mind-map__card.is-selected .mind-map__state {
+  color: var(--accent-text);
+}
+
+.mind-map__card.is-selected .mind-map__chevron {
+  transform: rotate(225deg);
+}
+
+/* Detalhes */
+.mind-map__details {
+  padding: 0 var(--padding-m) var(--padding-m);
+}
+
+.mind-map__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  margin: 0;
+  padding: var(--padding-s) 0 0;
+  border-top: 1px dashed var(--line);
+  list-style: none;
+}
+
+.mind-map__item {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.mind-map__item::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: var(--border-radius-pill);
+  background-color: var(--accent-text);
+}
+
+/* Tablet: núcleo no topo e cards em grade */
+@media (min-width: 640px) {
+  .mind-map__canvas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mind-map__core {
+    grid-column: 1 / -1;
+  }
+
+  .mind-map__card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Desktop: núcleo central e blocos ao redor */
+@media (min-width: 1024px) {
+  .mind-map__canvas {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--gap-l) var(--gap-xl);
+    padding: var(--padding-xl) var(--padding-l);
+    background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .mind-map__core {
+    grid-area: 1 / 2 / 4 / 3;
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+  }
+
+  .mind-map__card[data-node='tecnologias'] {
+    grid-column: 2;
+    grid-row: 4;
+  }
+
+  /* Linhas discretas ligando os blocos ao núcleo */
+  .mind-map__card::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: var(--gap-xl);
+    height: 1px;
+    background-color: var(--line);
+    pointer-events: none;
+    transition:
+      background-color 0.2s ease,
+      width 0.2s ease,
+      height 0.2s ease;
+  }
+
+  .mind-map__card:nth-of-type(odd)::after {
+    left: 100%;
+  }
+
+  .mind-map__card:nth-of-type(even)::after {
+    right: 100%;
+  }
+
+  .mind-map__card[data-node='tecnologias']::after {
+    top: auto;
+    bottom: 100%;
+    left: 50%;
+    width: 1px;
+    height: var(--gap-l);
+    transform: translateX(-50%);
+  }
+
+  .mind-map__card.is-selected::after {
+    height: 2px;
+    background-color: var(--accent-text);
+  }
+
+  .mind-map__card[data-node='tecnologias'].is-selected::after {
+    width: 2px;
+    height: var(--gap-l);
+  }
+}
+
+/* Respeita quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .mind-map__header,
+  .mind-map__canvas,
+  .mind-map__card,
+  .mind-map__details {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+}
