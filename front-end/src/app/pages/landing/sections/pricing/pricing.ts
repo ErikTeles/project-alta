@@ -54,7 +54,7 @@ export class Pricing {
         'Suporte por e-mail',
       ],
       cta: 'Começar agora',
-      href: '/entrar',
+      href: '/login',
       icon: 'arrow-right',
       variant: 'light',
     },

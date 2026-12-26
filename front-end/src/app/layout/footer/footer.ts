@@ -46,7 +46,7 @@ export class Footer {
       title: 'Contato',
       items: [
         { label: 'Falar com a equipe', href: '#contato' },
-        { label: 'Acessar o sistema', href: '/entrar' },
+        { label: 'Acessar o sistema', href: '/login' },
       ],
     },
   ];
