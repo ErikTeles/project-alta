@@ -23,8 +23,8 @@ public class File {
     @Column(name = "name")
     private String name;
 
-    @Column(name = "path")
-    private String path;
+    @Column(name = "storage_key")
+    private String storageKey;
 
     @Column(name = "content_type")
     private String contentType;

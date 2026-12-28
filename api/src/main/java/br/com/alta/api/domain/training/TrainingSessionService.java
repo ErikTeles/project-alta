@@ -4,6 +4,9 @@ import br.com.alta.api.domain.employee.Employee;
 import br.com.alta.api.domain.employee.EmployeeRepository;
 import br.com.alta.api.domain.instructor.Instructor;
 import br.com.alta.api.domain.instructor.InstructorRepository;
+import br.com.alta.api.domain.occupationalrecords.OccupationalRecord;
+import br.com.alta.api.domain.occupationalrecords.OccupationalRecordRepository;
+import br.com.alta.api.domain.occupationalrecords.RecordType;
 import br.com.alta.api.infra.exception.ConstraintException;
 import br.com.alta.api.infra.exception.ObjectNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +36,7 @@ public class TrainingSessionService {
     private final InstructorRepository instructorRepository;
     private final EmployeeRepository employeeRepository;
     private final EmployeeTrainingRepository employeeTrainingRepository;
+    private final OccupationalRecordRepository occupationalRecordRepository;
     private final TrainingSessionMapper trainingSessionMapper;
 
     @Transactional(readOnly = true)
@@ -174,6 +178,8 @@ public class TrainingSessionService {
 
         List<EmployeeTraining> participants = employeeTrainingRepository.findAllByTrainingSessionId(id);
         LocalDateTime now = LocalDateTime.now();
+        LocalDate performedAt = session.getDate() != null ? session.getDate() : LocalDate.now();
+        List<OccupationalRecord> recordsToCreate = new ArrayList<>();
 
         for (EmployeeTraining participant : participants) {
             if (participant.getStatus() == EmployeeTrainingStatus.COMPLETED) {
@@ -183,6 +189,18 @@ public class TrainingSessionService {
                 if (participant.getExpirationDate() == null) {
                     participant.setExpirationDate(expirationDateFor(session));
                 }
+                if (!occupationalRecordRepository.existsByEmployeeTrainingId(participant.getId())) {
+                    recordsToCreate.add(new OccupationalRecord(
+                            null,
+                            session.getTraining().getName(),
+                            performedAt,
+                            participant.getExpirationDate(),
+                            participant.getEmployee(),
+                            RecordType.TRAINING,
+                            session.getTraining(),
+                            participant
+                    ));
+                }
             } else if (participant.getStatus() == EmployeeTrainingStatus.SCHEDULED) {
                 participant.setStatus(EmployeeTrainingStatus.FAILED);
                 participant.setCompletionDate(null);
@@ -191,6 +209,9 @@ public class TrainingSessionService {
         }
 
         employeeTrainingRepository.saveAll(participants);
+        if (!recordsToCreate.isEmpty()) {
+            occupationalRecordRepository.saveAll(recordsToCreate);
+        }
         session.setStatus(TrainingStatus.EXECUTED);
         trainingSessionRepository.save(session);
 

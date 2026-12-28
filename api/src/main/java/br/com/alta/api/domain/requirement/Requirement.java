@@ -1,8 +1,10 @@
 package br.com.alta.api.domain.requirement;
 
 import br.com.alta.api.domain.jobPosition.JobPositionRequirement;
+import br.com.alta.api.domain.occupationalrecords.RecordType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -31,6 +33,11 @@ public class Requirement {
 
     @Column(name = "description", length = 2000)
     private String description;
+
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", nullable = false)
+    private RecordType type;
 
     @OneToMany(mappedBy = "requirement")
     private Set<JobPositionRequirement> jobPositions = new HashSet<>();

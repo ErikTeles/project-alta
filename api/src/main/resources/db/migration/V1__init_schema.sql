@@ -34,7 +34,7 @@
         occupational_record_id uuid not null,
         content_type varchar(255),
         name varchar(255),
-        path varchar(255),
+        storage_key varchar(255),
         primary key (id)
     );
 
@@ -66,15 +66,11 @@
         expiration_date date,
         performed_at date not null,
         employee_id uuid not null,
+        employee_training_id uuid unique,
         id uuid not null,
-        record_type_id uuid not null,
+        training_id uuid,
+        record_type varchar(255) not null check ((record_type in ('EXAM','TRAINING','ASO'))),
         title varchar(255) not null,
-        primary key (id)
-    );
-
-    create table record_types (
-        id uuid not null,
-        name varchar(255) not null,
         primary key (id)
     );
 
@@ -82,6 +78,7 @@
         id uuid not null,
         description varchar(2000),
         name varchar(255) not null,
+        type varchar(255) not null check ((type in ('EXAM','TRAINING','ASO'))),
         primary key (id)
     );
 
@@ -119,6 +116,12 @@
         primary key (id)
     );
 
+    create table training_requirements (
+        requirement_id uuid not null,
+        training_id uuid not null,
+        primary key (requirement_id, training_id)
+    );
+
     create table training_session_instructors (
         instructor_id uuid not null,
         training_session_id uuid not null,
@@ -142,7 +145,6 @@
         validity_period integer,
         workload integer not null,
         id uuid not null,
-        record_type_id uuid not null,
         description varchar(2000),
         name varchar(255) not null,
         primary key (id)
@@ -211,9 +213,14 @@
        references employees;
 
     alter table if exists occupational_records 
-       add constraint fk_occupational_record_record_type 
-       foreign key (record_type_id) 
-       references record_types;
+       add constraint fk_occupational_record_employee_training 
+       foreign key (employee_training_id) 
+       references employee_trainings;
+
+    alter table if exists occupational_records 
+       add constraint fk_occupational_record_training 
+       foreign key (training_id) 
+       references trainings;
 
     alter table if exists schedule_entries 
        add constraint fk_schedule_entry_created_by 
@@ -245,6 +252,16 @@
        foreign key (schedule_entry_id) 
        references schedule_entries;
 
+    alter table if exists training_requirements 
+       add constraint fk_training_requirement_requirement 
+       foreign key (requirement_id) 
+       references requirements;
+
+    alter table if exists training_requirements 
+       add constraint fk_training_requirement_training 
+       foreign key (training_id) 
+       references trainings;
+
     alter table if exists training_session_instructors 
        add constraint fk_training_session_instructors_instructor 
        foreign key (instructor_id) 
@@ -259,8 +276,3 @@
        add constraint fk_training_session_training 
        foreign key (training_id) 
        references trainings;
-
-    alter table if exists trainings 
-       add constraint fk_training_record_type 
-       foreign key (record_type_id) 
-       references record_types;

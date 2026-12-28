@@ -1,5 +1,6 @@
 package br.com.alta.api.domain.requirement;
 
+import br.com.alta.api.domain.training.TrainingRepository;
 import br.com.alta.api.infra.exception.ConstraintException;
 import br.com.alta.api.infra.exception.DataIntegrityException;
 import br.com.alta.api.infra.exception.ObjectNotFoundException;
@@ -17,6 +18,7 @@ public class RequirementService {
 
     private final RequirementRepository requirementRepository;
     private final RequirementMapper requirementMapper;
+    private final TrainingRepository trainingRepository;
 
     @Transactional(readOnly = true)
     public List<Requirement> findAll() {
@@ -47,6 +49,11 @@ public class RequirementService {
             throw new ConstraintException("Já existe um requisito com esse nome.");
         }
 
+        if (dto.type() != null && dto.type() != requirement.getType()
+                && trainingRepository.existsByRequirementsId(id)) {
+            throw new ConstraintException("Não é possível alterar o tipo de um requisito vinculado a treinamentos.");
+        }
+
         requirementMapper.updateEntity(dto, requirement);
         return requirement;
     }
@@ -58,12 +65,15 @@ public class RequirementService {
         if (requirementRepository.isLinkedToJobPosition(id)) {
             throw new ConstraintException("O requisito está associado a um ou mais cargos e não pode ser excluído.");
         }
+        if (trainingRepository.existsByRequirementsId(id)) {
+            throw new ConstraintException("O requisito está associado a treinamentos e não pode ser excluído.");
+        }
 
         try {
             requirementRepository.delete(requirement);
             requirementRepository.flush();
         } catch (DataIntegrityViolationException e) {
-            throw new DataIntegrityException("Não foi possível excluir o requisito porque ele foi vinculado a um cargo durante uma operação concorrente.", e);
+            throw new DataIntegrityException("Não foi possível excluir o requisito porque ele recebeu vínculos durante uma operação concorrente.", e);
         }
     }
 }

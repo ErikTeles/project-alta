@@ -1,18 +1,22 @@
 package br.com.alta.api.domain.occupationalrecords;
 
 import br.com.alta.api.domain.employee.Employee;
+import br.com.alta.api.domain.training.EmployeeTraining;
+import br.com.alta.api.domain.training.Training;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
 @Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "occupational_records")
@@ -47,4 +51,19 @@ public class OccupationalRecord {
     @Enumerated(EnumType.STRING)
     @Column(name = "record_type", nullable = false)
     private RecordType recordType;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "training_id",
+            foreignKey = @ForeignKey(name = "fk_occupational_record_training")
+    )
+    private Training training;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "employee_training_id",
+            unique = true,
+            foreignKey = @ForeignKey(name = "fk_occupational_record_employee_training")
+    )
+    private EmployeeTraining employeeTraining;
 }

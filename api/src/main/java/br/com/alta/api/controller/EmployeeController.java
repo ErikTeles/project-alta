@@ -1,6 +1,8 @@
 package br.com.alta.api.controller;
 
 import br.com.alta.api.domain.employee.*;
+import br.com.alta.api.domain.requirement.PendingRequirementDTO;
+import br.com.alta.api.domain.requirement.PendingRequirementService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -25,6 +28,7 @@ import java.util.UUID;
 public class EmployeeController {
     private final EmployeeService employeeService;
     private final EmployeeMapper employeeMapper;
+    private final PendingRequirementService pendingRequirementService;
 
     @GetMapping
     @Operation(summary = "Listar funcionários", description = "Retorna uma página de funcionários com filtros de busca, setor e situação.")
@@ -52,6 +56,15 @@ public class EmployeeController {
     @Operation(summary = "Buscar funcionário por ID", description = "Retorna um registro de funcionário pelo identificador.")
     public ResponseEntity<EmployeeResponseDTO> findById(@PathVariable UUID id) {
         return ResponseEntity.ok(employeeMapper.toResponseDTO(employeeService.findById(id)));
+    }
+
+    @GetMapping("/{id}/pending-requirements")
+    @Operation(
+            summary = "Listar pendências de treinamento",
+            description = "Retorna os requisitos TRAINING do cargo sem registro ocupacional válido em nenhum treinamento vinculado."
+    )
+    public ResponseEntity<List<PendingRequirementDTO>> pendingRequirements(@PathVariable UUID id) {
+        return ResponseEntity.ok(pendingRequirementService.findPendingForEmployee(id));
     }
 
     @PostMapping

@@ -1,5 +1,6 @@
 package br.com.alta.api.domain.training;
 
+import java.util.List;
 import java.util.UUID;
 
 public record TrainingResponseDTO(
@@ -8,6 +9,7 @@ public record TrainingResponseDTO(
         String description,
         Integer workload,
         Integer validityPeriod,
-        Boolean active
+        Boolean active,
+        List<UUID> requirementIds
 ) {
 }
