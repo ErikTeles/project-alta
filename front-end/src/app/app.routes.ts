@@ -67,6 +67,20 @@ export const routes: Routes = [
         component: Trainings,
       },
       {
+        path: 'cargos',
+        loadComponent: () =>
+          import('./features/panel/pages/job-positions/job-positions').then(
+            (module) => module.JobPositions,
+          ),
+      },
+      {
+        path: 'departamentos',
+        loadComponent: () =>
+          import('./features/panel/pages/departments/departments').then(
+            (module) => module.Departments,
+          ),
+      },
+      {
         path: '**',
         redirectTo: 'dashboard',
       },

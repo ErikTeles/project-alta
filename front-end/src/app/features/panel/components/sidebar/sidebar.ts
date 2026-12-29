@@ -26,5 +26,7 @@ export class Sidebar {
     { link: 'escalas', icon: 'ti-calendar-week', label: 'Escalas' },
     { link: 'instrutores', icon: 'ti-school', label: 'Instrutores' },
     { link: 'treinamentos', icon: 'ti-certificate', label: 'Treinamentos' },
+    { link: 'cargos', icon: 'ti-briefcase', label: 'Cargos' },
+    { link: 'departamentos', icon: 'ti-building', label: 'Departamentos' },
   ];
 }

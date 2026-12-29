@@ -1,0 +1,110 @@
+<header class="page-header">
+  <div>
+    <h1>Departamentos</h1>
+    <p>{{ totalElements() }} {{ totalElements() === 1 ? 'departamento' : 'departamentos' }}</p>
+  </div>
+  @if (canEdit()) {
+    <div class="header-actions">
+      <button type="button" class="btn btn-dark" (click)="openCreateModal()">
+        <i class="ti ti-plus" aria-hidden="true"></i>
+        Novo departamento
+      </button>
+    </div>
+  }
+</header>
+
+@if (actionError()) {
+  <div class="alert" role="alert">
+    {{ actionError() }}
+    <button type="button" class="link-btn" (click)="dismissActionError()">Fechar</button>
+  </div>
+}
+
+<section class="card">
+  <div class="card-head">
+    <div class="toolbar">
+      <label class="search" aria-label="Buscar departamento">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input
+          type="text"
+          placeholder="Buscar por nome"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </label>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="departments-grid">
+      @for (item of skeletonCards; track item) {
+        <article class="department-card skeleton-card" aria-hidden="true">
+          <div class="skeleton-top">
+            <span class="skeleton w-lg"></span>
+            <span class="skeleton badge-skeleton"></span>
+          </div>
+        </article>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="empty-state">
+      Não foi possível carregar os departamentos.
+      <button type="button" class="link-btn" (click)="retry()">Tentar novamente</button>
+    </div>
+  } @else if (departments().length === 0) {
+    <div class="empty-state">Nenhum departamento cadastrado.</div>
+  } @else if (visibleDepartments().length === 0) {
+    <div class="empty-state">
+      Nenhum departamento encontrado para a busca informada.
+      <button type="button" class="link-btn" (click)="clearFilters()">Limpar busca</button>
+    </div>
+  } @else {
+    <div class="departments-grid">
+      @for (department of visibleDepartments(); track department.id) {
+        <article class="department-card">
+          <div class="department-top">
+            <h2 class="department-name">{{ department.name }}</h2>
+            <span class="badge" [class.b-active]="department.active" [class.b-inactive]="!department.active">
+              {{ department.active ? 'Ativo' : 'Inativo' }}
+            </span>
+          </div>
+
+          @if (canEdit()) {
+            <div class="card-actions">
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                (click)="openEditModal(department)"
+                [disabled]="deletingId() === department.id"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger btn-sm"
+                (click)="remove(department)"
+                [disabled]="deletingId() === department.id"
+              >
+                {{ deletingId() === department.id ? 'Excluindo...' : 'Excluir' }}
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+
+  <div class="table-foot">
+    <span>
+      Mostrando {{ visibleDepartments().length }} de {{ totalElements() }}
+      {{ totalElements() === 1 ? 'departamento' : 'departamentos' }}
+    </span>
+  </div>
+</section>
+
+<app-department-modal
+  [open]="modalOpen()"
+  [department]="editingDepartment()"
+  (closed)="closeModal()"
+  (saved)="onSaved()"
+/>

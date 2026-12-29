@@ -1,0 +1,111 @@
+<header class="page-header">
+  <div>
+    <h1>Cargos</h1>
+    <p>{{ totalElements() }} {{ totalElements() === 1 ? 'cargo' : 'cargos' }}</p>
+  </div>
+  @if (canEdit()) {
+    <div class="header-actions">
+      <button type="button" class="btn btn-dark" (click)="openCreateModal()">
+        <i class="ti ti-plus" aria-hidden="true"></i>
+        Novo cargo
+      </button>
+    </div>
+  }
+</header>
+
+@if (actionError()) {
+  <div class="alert" role="alert">
+    {{ actionError() }}
+    <button type="button" class="link-btn" (click)="dismissActionError()">Fechar</button>
+  </div>
+}
+
+<section class="card">
+  <div class="card-head">
+    <div class="toolbar">
+      <label class="search" aria-label="Buscar cargo">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input
+          type="text"
+          placeholder="Buscar por nome"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </label>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="job-positions-grid">
+      @for (item of skeletonCards; track item) {
+        <article class="job-position-card skeleton-card" aria-hidden="true">
+          <span class="skeleton w-lg"></span>
+          <span class="skeleton w-md"></span>
+          <span class="skeleton w-sm"></span>
+        </article>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="empty-state">
+      Não foi possível carregar os cargos.
+      <button type="button" class="link-btn" (click)="retry()">Tentar novamente</button>
+    </div>
+  } @else if (jobPositions().length === 0) {
+    <div class="empty-state">Nenhum cargo cadastrado.</div>
+  } @else if (visibleJobPositions().length === 0) {
+    <div class="empty-state">
+      Nenhum cargo encontrado para a busca informada.
+      <button type="button" class="link-btn" (click)="clearFilters()">Limpar busca</button>
+    </div>
+  } @else {
+    <div class="job-positions-grid">
+      @for (jobPosition of visibleJobPositions(); track jobPosition.id) {
+        <article class="job-position-card">
+          <div class="job-position-top">
+            <h2 class="job-position-name">{{ jobPosition.name }}</h2>
+            @if (canEdit()) {
+              <div class="card-actions">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  (click)="openEditModal(jobPosition)"
+                  [disabled]="deletingId() === jobPosition.id"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm"
+                  (click)="remove(jobPosition)"
+                  [disabled]="deletingId() === jobPosition.id"
+                >
+                  {{ deletingId() === jobPosition.id ? 'Excluindo...' : 'Excluir' }}
+                </button>
+              </div>
+            }
+          </div>
+
+          @if (jobPosition.description) {
+            <p class="job-position-description">{{ jobPosition.description }}</p>
+          } @else {
+            <p class="job-position-description muted">Sem descrição.</p>
+          }
+        </article>
+      }
+    </div>
+  }
+
+  <div class="table-foot">
+    <span>
+      Mostrando {{ visibleJobPositions().length }} de {{ totalElements() }}
+      {{ totalElements() === 1 ? 'cargo' : 'cargos' }}
+    </span>
+  </div>
+</section>
+
+<app-job-position-modal
+  [open]="modalOpen()"
+  [jobPosition]="editingJobPosition()"
+  (closed)="closeModal()"
+  (saved)="onSaved()"
+/>

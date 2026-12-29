@@ -3,3 +3,7 @@ export interface DepartmentOption {
   name: string;
   active: boolean;
 }
+
+export interface DepartmentRequest {
+  name: string;
+}
