@@ -1,0 +1,145 @@
+<header class="page-header">
+  <div>
+    <h1>Escalas</h1>
+    <p>Escala semanal por colaborador</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-ghost" (click)="openShiftsModal()">
+      <i class="ti ti-clock" aria-hidden="true"></i>
+      Turnos
+    </button>
+    @if (canEdit()) {
+      <button
+        type="button"
+        class="btn btn-dark"
+        (click)="openCreate()"
+        [disabled]="!selectedEmployee()"
+      >
+        <i class="ti ti-plus" aria-hidden="true"></i>
+        Novo lançamento
+      </button>
+    }
+  </div>
+</header>
+
+@if (actionError()) {
+  <div class="alert" role="alert">
+    {{ actionError() }}
+    <button type="button" class="link-btn" (click)="dismissActionError()">Fechar</button>
+  </div>
+}
+
+<section class="card">
+  <div class="card-head">
+    <div class="toolbar">
+      <label class="employee-select" aria-label="Colaborador">
+        @if (employeesLoading()) {
+          <span class="select-label">Carregando colaboradores...</span>
+        } @else if (employeesError()) {
+          <span class="select-label">Não foi possível carregar os colaboradores.</span>
+        } @else {
+          <select [value]="selectedEmployeeId()" (change)="onEmployeeChange($event)">
+            @for (employee of employees(); track employee.id) {
+              <option [value]="employee.id">{{ employee.name }}</option>
+            }
+          </select>
+        }
+      </label>
+    </div>
+
+    <div class="week-nav" role="group" aria-label="Navegação por semana">
+      <button type="button" class="icon-btn" (click)="previousWeek()" aria-label="Semana anterior">‹</button>
+      <span class="week-label">{{ weekLabel() }}</span>
+      <button type="button" class="icon-btn" (click)="nextWeek()" aria-label="Próxima semana">›</button>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="currentWeek()">Esta semana</button>
+    </div>
+  </div>
+
+  @if (employeesError()) {
+    <div class="empty-state">Não foi possível carregar os colaboradores.</div>
+  } @else if (!employeesLoading() && employees().length === 0) {
+    <div class="empty-state">Nenhum colaborador ativo encontrado.</div>
+  } @else if (error()) {
+    <div class="empty-state">
+      Não foi possível carregar a escala.
+      <button type="button" class="link-btn" (click)="currentWeek()">Tentar novamente</button>
+    </div>
+  } @else {
+    <div class="week-grid">
+      @for (day of weekDays(); track day.date) {
+        <article class="day-card" [class.day-today]="day.date === today">
+          <header class="day-head">
+            <div>
+              <span class="day-weekday">{{ day.weekday }}</span>
+              <b class="day-date">{{ day.dayLabel }}</b>
+            </div>
+            @if (canEdit() && selectedEmployee()) {
+              <button
+                type="button"
+                class="icon-btn icon-btn-dark"
+                (click)="openCreate(day.date)"
+                [attr.aria-label]="'Adicionar lançamento em ' + day.dayLabel"
+              >
+                +
+              </button>
+            }
+          </header>
+
+          <div class="day-entries">
+            @if (loading()) {
+              <span class="skeleton w-full"></span>
+              <span class="skeleton w-sm"></span>
+            } @else {
+              @for (entry of day.entries; track entry.id) {
+                <div class="entry-card">
+                  <div class="entry-top">
+                    <span [class]="'badge ' + typeClass(entry.entryType)">{{ typeLabel(entry.entryType) }}</span>
+                    <span class="entry-status" [class.published]="entry.status === 'PUBLISHED'">
+                      {{ entry.status === 'PUBLISHED' ? 'publicado' : 'rascunho' }}
+                    </span>
+                  </div>
+
+                  @if (entry.entryType === 'WORK') {
+                    <div class="entry-shift">{{ shiftLabel(entry) || 'Turno não informado' }}</div>
+                  }
+
+                  @if (canEdit()) {
+                    <div class="entry-actions">
+                      <button type="button" class="action-btn" (click)="openEdit(entry)">Editar</button>
+                      @if (entry.status === 'DRAFT') {
+                        <button type="button" class="action-btn" (click)="publish(entry)">Publicar</button>
+                      }
+                      @if (canDelete() && entry.status === 'DRAFT') {
+                        <button type="button" class="action-btn action-danger" (click)="remove(entry)">
+                          Excluir
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              } @empty {
+                <p class="day-empty">Sem lançamento</p>
+              }
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+<app-schedule-entry-modal
+  [open]="entryModalOpen()"
+  [entry]="editingEntry()"
+  [employee]="selectedEmployee()"
+  [presetDate]="entryPresetDate()"
+  [shifts]="activeShiftOptions()"
+  (closed)="closeEntryModal()"
+  (saved)="onEntrySaved()"
+/>
+
+<app-shift-management-modal
+  [open]="shiftsModalOpen()"
+  (closed)="closeShiftsModal()"
+  (changed)="onShiftsChanged()"
+/>

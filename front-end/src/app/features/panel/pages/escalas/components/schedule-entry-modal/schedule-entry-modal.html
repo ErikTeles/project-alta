@@ -1,0 +1,77 @@
+<app-modal
+  [open]="open()"
+  [title]="entry() ? 'Editar lançamento' : 'Novo lançamento'"
+  [subtitle]="entry()?.employeeName ?? employee()?.name ?? 'Escala do colaborador'"
+  [closeDisabled]="saving()"
+  (closed)="requestClose()"
+>
+  <form id="schedule-entry-form" class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (submitError()) {
+      <div class="alert" role="alert">{{ submitError() }}</div>
+    }
+
+    <div class="section">
+      <p class="section-title">Lançamento</p>
+
+      <div class="grid">
+        <label class="field">
+          <span>Data *</span>
+          <input type="date" formControlName="workDate" />
+          @if (workDate.touched && workDate.hasError('required')) {
+            <small class="field-error">A data é obrigatória.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Tipo *</span>
+          <select formControlName="entryType">
+            @for (type of entryTypes; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+        </label>
+
+        @if (entryType.value === 'WORK') {
+          <label class="field field-full">
+            <span>Turno *</span>
+            <select formControlName="shiftId">
+              <option value="">Selecione um turno</option>
+              @for (shift of shifts(); track shift.id) {
+                <option [value]="shift.id">
+                  {{ shift.name }} ({{ shift.startTime.slice(0, 5) }} - {{ shift.endTime.slice(0, 5) }})
+                </option>
+              }
+            </select>
+            @if (shifts().length === 0) {
+              <small class="field-error">Nenhum turno ativo cadastrado. Cadastre um turno antes de lançar trabalho.</small>
+            }
+          </label>
+        }
+
+        @if (entry()) {
+          <label class="field field-full">
+            <span>Motivo da alteração</span>
+            <textarea
+              formControlName="reason"
+              rows="3"
+              maxlength="500"
+              placeholder="Opcional — registrado na auditoria da escala"
+            ></textarea>
+            @if (reason.touched && reason.hasError('maxlength')) {
+              <small class="field-error">O motivo deve ter no máximo 500 caracteres.</small>
+            }
+          </label>
+        }
+      </div>
+    </div>
+  </form>
+
+  <div modal-footer class="footer-actions">
+    <button type="button" class="btn btn-ghost" (click)="requestClose()" [disabled]="saving()">
+      Cancelar
+    </button>
+    <button type="submit" form="schedule-entry-form" class="btn btn-dark" [disabled]="saving()">
+      {{ saving() ? 'Salvando...' : entry() ? 'Salvar alterações' : 'Criar lançamento' }}
+    </button>
+  </div>
+</app-modal>

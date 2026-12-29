@@ -23,6 +23,7 @@ export class Sidebar {
 
   readonly registrationItems: NavItem[] = [
     { link: 'colaboradores', icon: 'ti-users', label: 'Colaboradores' },
+    { link: 'escalas', icon: 'ti-calendar-week', label: 'Escalas' },
     { link: 'instrutores', icon: 'ti-school', label: 'Instrutores' },
     { link: 'treinamentos', icon: 'ti-certificate', label: 'Treinamentos' },
   ];

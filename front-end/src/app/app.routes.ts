@@ -54,6 +54,11 @@ export const routes: Routes = [
         component: Employees,
       },
       {
+        path: 'escalas',
+        loadComponent: () =>
+          import('./features/panel/pages/escalas/escalas').then((module) => module.Escalas),
+      },
+      {
         path: 'instrutores',
         component: Instructors,
       },
