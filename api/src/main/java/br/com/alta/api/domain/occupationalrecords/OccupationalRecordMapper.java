@@ -13,6 +13,7 @@ public class OccupationalRecordMapper {
                 record.getExpirationDate(),
                 record.getRecordType(),
                 record.getEmployee().getId(),
+                record.getRequirement() != null ? record.getRequirement().getId() : null,
                 record.getTraining() != null ? record.getTraining().getId() : null,
                 record.getEmployeeTraining() != null ? record.getEmployeeTraining().getId() : null,
                 file != null

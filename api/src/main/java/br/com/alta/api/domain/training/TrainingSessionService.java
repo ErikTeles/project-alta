@@ -198,7 +198,8 @@ public class TrainingSessionService {
                             participant.getEmployee(),
                             RecordType.TRAINING,
                             session.getTraining(),
-                            participant
+                            participant,
+                            null
                     ));
                 }
             } else if (participant.getStatus() == EmployeeTrainingStatus.SCHEDULED) {

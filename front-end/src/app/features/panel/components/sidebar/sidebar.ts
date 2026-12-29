@@ -17,6 +17,7 @@ export class Sidebar {
   readonly managementItems: NavItem[] = [
     { link: 'dashboard', icon: 'ti-layout-grid', label: 'Dashboard' },
     { link: 'agenda', icon: 'ti-calendar', label: 'Agenda' },
+    { link: 'vencimentos', icon: 'ti-clock', label: 'Vencimentos' },
     { link: 'presenca', icon: 'ti-user-check', label: 'Presença' },
   ];
 

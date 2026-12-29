@@ -1,6 +1,7 @@
 package br.com.alta.api.domain.occupationalrecords;
 
 import br.com.alta.api.domain.employee.Employee;
+import br.com.alta.api.domain.requirement.Requirement;
 import br.com.alta.api.domain.training.EmployeeTraining;
 import br.com.alta.api.domain.training.Training;
 import jakarta.persistence.*;
@@ -66,4 +67,11 @@ public class OccupationalRecord {
             foreignKey = @ForeignKey(name = "fk_occupational_record_employee_training")
     )
     private EmployeeTraining employeeTraining;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "requirement_id",
+            foreignKey = @ForeignKey(name = "fk_occupational_record_requirement")
+    )
+    private Requirement requirement;
 }

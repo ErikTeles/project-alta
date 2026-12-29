@@ -29,6 +29,16 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
     @EntityGraph(attributePaths = {"user", "department", "jobPosition"})
     List<Employee> findAllByActive(boolean active);
 
+    @EntityGraph(attributePaths = {
+            "user",
+            "department",
+            "jobPosition",
+            "jobPosition.requirements",
+            "jobPosition.requirements.requirement"
+    })
+    @Query("select distinct e from Employee e where e.active = true")
+    List<Employee> findAllActiveForExpirations();
+
     @EntityGraph(attributePaths = {"user", "department", "jobPosition"})
     List<Employee> findAllByUserId(UUID userId);
 

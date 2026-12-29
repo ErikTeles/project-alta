@@ -2,6 +2,8 @@ package br.com.alta.api.domain.occupationalrecords;
 
 import br.com.alta.api.domain.employee.Employee;
 import br.com.alta.api.domain.employee.EmployeeRepository;
+import br.com.alta.api.domain.requirement.Requirement;
+import br.com.alta.api.domain.requirement.RequirementRepository;
 import br.com.alta.api.domain.training.Training;
 import br.com.alta.api.domain.training.TrainingRepository;
 import br.com.alta.api.infra.exception.ConstraintException;
@@ -34,6 +36,7 @@ public class OccupationalRecordService {
     private final FileRepository fileRepository;
     private final EmployeeRepository employeeRepository;
     private final TrainingRepository trainingRepository;
+    private final RequirementRepository requirementRepository;
     private final FileStorage fileStorage;
     private final OccupationalRecordMapper occupationalRecordMapper;
 
@@ -69,16 +72,74 @@ public class OccupationalRecordService {
                 employee,
                 RecordType.TRAINING,
                 training,
+                null,
                 null
         ));
 
         File storedFile = fileRepository.save(new File(
                 null,
-                safeFilename(file.getOriginalFilename()),
+                safeFilename(file.getOriginalFilename(), "certificado.pdf"),
                 storageKey,
                 MediaType.APPLICATION_PDF_VALUE,
                 record
         ));
+
+        return occupationalRecordMapper.toResponseDTO(record, storedFile);
+    }
+
+    @Transactional
+    public OccupationalRecordResponseDTO createHealthRecord(
+            OccupationalRecordRequestDTO dto,
+            MultipartFile file
+    ) {
+        Employee employee = employeeRepository.findById(dto.getEmployeeId())
+                .orElseThrow(() -> new ObjectNotFoundException(
+                        "Funcionário com ID " + dto.getEmployeeId() + " não encontrado."));
+        Requirement requirement = requirementRepository.findById(dto.getRequirementId())
+                .orElseThrow(() -> new ObjectNotFoundException(
+                        "Requisito com ID " + dto.getRequirementId() + " não encontrado."));
+
+        RecordType recordType = requirement.getType();
+        if (recordType != RecordType.EXAM && recordType != RecordType.ASO) {
+            throw new ConstraintException(
+                    "Este cadastro aceita apenas requisitos do tipo EXAM ou ASO. "
+                            + "Para treinamentos, use o cadastro de certificado externo.");
+        }
+
+        LocalDate expirationDate = validateExplicitExpiration(
+                dto.getPerformedAt(), dto.getExpirationDate());
+        boolean hasFile = file != null && !file.isEmpty();
+        String storageKey = null;
+
+        if (hasFile) {
+            validatePdf(file);
+            storageKey = UUID.randomUUID().toString();
+            storeFile(storageKey, file);
+            registerRollbackCleanup(storageKey);
+        }
+
+        OccupationalRecord record = occupationalRecordRepository.save(new OccupationalRecord(
+                null,
+                requirement.getName(),
+                dto.getPerformedAt(),
+                expirationDate,
+                employee,
+                recordType,
+                null,
+                null,
+                requirement
+        ));
+
+        File storedFile = null;
+        if (hasFile) {
+            storedFile = fileRepository.save(new File(
+                    null,
+                    safeFilename(file.getOriginalFilename(), "documento.pdf"),
+                    storageKey,
+                    MediaType.APPLICATION_PDF_VALUE,
+                    record
+            ));
+        }
 
         return occupationalRecordMapper.toResponseDTO(record, storedFile);
     }
@@ -117,6 +178,13 @@ public class OccupationalRecordService {
             }
         }
         return true;
+    }
+
+    private LocalDate validateExplicitExpiration(LocalDate performedAt, LocalDate expirationDate) {
+        if (expirationDate != null && expirationDate.isBefore(performedAt)) {
+            throw new ConstraintException("A validade não pode ser anterior à data de realização.");
+        }
+        return expirationDate;
     }
 
     private LocalDate resolveExpirationDate(LocalDate performedAt, LocalDate expirationDate, Training training) {
@@ -165,9 +233,9 @@ public class OccupationalRecordService {
         }
     }
 
-    private String safeFilename(String filename) {
+    private String safeFilename(String filename, String defaultFilename) {
         if (filename == null || filename.isBlank()) {
-            return "certificado.pdf";
+            return defaultFilename;
         }
 
         String normalized = filename.replace('\\', '/');
@@ -178,7 +246,7 @@ public class OccupationalRecordService {
 
         normalized = normalized.trim();
         if (normalized.isBlank()) {
-            return "certificado.pdf";
+            return defaultFilename;
         }
         if (normalized.length() > MAX_FILENAME_LENGTH) {
             return normalized.substring(0, MAX_FILENAME_LENGTH);

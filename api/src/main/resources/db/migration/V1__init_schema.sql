@@ -68,6 +68,7 @@
         employee_id uuid not null,
         employee_training_id uuid unique,
         id uuid not null,
+        requirement_id uuid,
         training_id uuid,
         record_type varchar(255) not null check ((record_type in ('EXAM','TRAINING','ASO'))),
         title varchar(255) not null,
@@ -164,6 +165,9 @@
         constraint uk_user_email unique (email)
     );
 
+    create index idx_occupational_record_requirement
+       on occupational_records (requirement_id);
+
     create index idx_schedule_entry_week_employee 
        on schedule_entries (week_start, employee_id);
 
@@ -216,6 +220,11 @@
        add constraint fk_occupational_record_employee_training 
        foreign key (employee_training_id) 
        references employee_trainings;
+
+    alter table if exists occupational_records
+       add constraint fk_occupational_record_requirement
+       foreign key (requirement_id)
+       references requirements;
 
     alter table if exists occupational_records 
        add constraint fk_occupational_record_training 

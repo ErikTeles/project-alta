@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -32,5 +34,21 @@ public interface OccupationalRecordRepository extends JpaRepository<Occupational
             @Param("recordType") RecordType recordType,
             @Param("requirementType") RecordType requirementType,
             @Param("today") LocalDate today
+    );
+
+    @Query("""
+            select distinct o
+            from OccupationalRecord o
+            join fetch o.employee e
+            join fetch e.user u
+            left join fetch o.training t
+            left join fetch t.requirements tr
+            left join fetch o.requirement req
+            where u.id in :userIds
+              and o.recordType = :recordType
+            """)
+    List<OccupationalRecord> findAllForExpirationByUserIdsAndRecordType(
+            @Param("userIds") Collection<UUID> userIds,
+            @Param("recordType") RecordType recordType
     );
 }

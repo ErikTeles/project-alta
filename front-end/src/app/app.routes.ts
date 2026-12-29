@@ -10,6 +10,7 @@ import { Instructors } from './features/panel/pages/instructors/instructors';
 import { Agenda } from './features/panel/pages/agenda/agenda';
 import { Attendance } from './features/panel/pages/attendance/attendance';
 import { Trainings } from './features/panel/pages/trainings/trainings';
+import { Vencimentos } from './features/panel/pages/vencimentos/vencimentos';
 
 export const routes: Routes = [
   {
@@ -39,6 +40,10 @@ export const routes: Routes = [
       {
         path: 'agenda',
         component: Agenda,
+      },
+      {
+        path: 'vencimentos',
+        component: Vencimentos,
       },
       {
         path: 'presenca',

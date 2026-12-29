@@ -10,6 +10,7 @@ public record OccupationalRecordResponseDTO(
         LocalDate expirationDate,
         RecordType recordType,
         UUID employeeId,
+        UUID requirementId,
         UUID trainingId,
         UUID employeeTrainingId,
         FileRef file

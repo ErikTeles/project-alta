@@ -1,0 +1,251 @@
+<header class="page-header">
+  <div>
+    <h1>Vencimentos</h1>
+    <p>{{ subtitle() }}</p>
+  </div>
+</header>
+
+<section class="kpis">
+  <article class="card kpi danger">
+    <div class="kpi-top">
+      Vencidos
+      <span class="icon-sm"><i class="ti ti-alert-octagon" aria-hidden="true"></i></span>
+    </div>
+    <div>
+      <div class="kpi-value">{{ summary().expired }}</div>
+      <div class="kpi-foot">requerem ação</div>
+    </div>
+  </article>
+
+  <article class="card kpi neutral">
+    <div class="kpi-top">
+      Sem registro
+      <span class="icon-sm"><i class="ti ti-file-off" aria-hidden="true"></i></span>
+    </div>
+    <div>
+      <div class="kpi-value">{{ summary().noRecord }}</div>
+      <div class="kpi-foot">precisam de comprovante</div>
+    </div>
+  </article>
+
+  <article class="card kpi warn">
+    <div class="kpi-top">
+      Vencem em 30 dias
+      <span class="icon-sm"><i class="ti ti-alert-triangle" aria-hidden="true"></i></span>
+    </div>
+    <div>
+      <div class="kpi-value">{{ summary().due30 }}</div>
+      <div class="kpi-foot">agendar logo</div>
+    </div>
+  </article>
+
+  <article class="card kpi">
+    <div class="kpi-top">
+      Vencem em 60 dias
+      <span class="icon-sm"><i class="ti ti-clock" aria-hidden="true"></i></span>
+    </div>
+    <div>
+      <div class="kpi-value">{{ summary().due60 }}</div>
+      <div class="kpi-foot">aviso preventivo</div>
+    </div>
+  </article>
+
+  <article class="card kpi ok">
+    <div class="kpi-top">
+      Em dia
+      <span class="icon-sm"><i class="ti ti-circle-check" aria-hidden="true"></i></span>
+    </div>
+    <div>
+      <div class="kpi-value">{{ summary().ok }}</div>
+      <div class="kpi-foot">{{ compliancePercentage() }}% da equipe</div>
+    </div>
+  </article>
+</section>
+
+<section class="layout">
+  <article class="card main-card">
+    <div class="card-head">
+      <div class="seg" role="group" aria-label="Tipo de vencimento">
+        @for (tab of tabs; track tab.type) {
+          <button
+            type="button"
+            [class.on]="type() === tab.type"
+            [attr.aria-pressed]="type() === tab.type"
+            (click)="selectType(tab.type)"
+          >
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <label class="search" aria-label="Buscar colaborador">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input
+          type="text"
+          placeholder="Buscar por colaborador"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </label>
+
+      <select
+        class="select"
+        [value]="status()"
+        (change)="onStatusChange($event)"
+        aria-label="Situação"
+      >
+        <option value="ALL">Todas as situações</option>
+        <option value="EXPIRED">Vencidos</option>
+        <option value="NO_RECORD">Sem registro</option>
+        <option value="DUE_30">Em 30 dias</option>
+        <option value="DUE_60">Em 60 dias</option>
+      </select>
+    </div>
+
+    @if (type() === 'ASO') {
+      <div class="privacy-note" role="note">
+        <i class="ti ti-shield-lock" aria-hidden="true"></i>
+        <span>Dados de ASO exibidos de forma consolidada, sem detalhes clínicos ou arquivos.</span>
+      </div>
+    }
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Colaborador</th>
+            <th>{{ currentTab().itemTitle }}</th>
+            <th>Vence em</th>
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            @for (row of skeletonRows; track row) {
+              <tr>
+                <td><span class="skeleton w-lg"></span></td>
+                <td><span class="skeleton w-md"></span></td>
+                <td><span class="skeleton w-sm"></span></td>
+                <td><span class="skeleton w-sm"></span></td>
+              </tr>
+            }
+          } @else if (error()) {
+            <tr>
+              <td colspan="4" class="empty">
+                Não foi possível carregar os vencimentos.
+                <button type="button" class="link-btn" (click)="retry()">Tentar novamente</button>
+              </td>
+            </tr>
+          } @else {
+            @for (item of items(); track rowKey(item)) {
+              <tr>
+                <td>
+                  <div class="person">
+                    <div class="avatar">{{ initials(item.employeeName) }}</div>
+                    <div class="person-meta">
+                      <b>{{ item.employeeName }}</b>
+                      <span>{{ item.departmentName }} · {{ item.jobPositionName }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="item-meta">
+                    <b>{{ item.requirementName }}</b>
+                    @if (!item.isMandatory) {
+                      <span>opcional</span>
+                    }
+                  </div>
+                </td>
+                <td class="due">{{ dueLabel(item) }}</td>
+                <td>
+                  <span [class]="'badge ' + statusClass(item.status)">
+                    {{ statusLabel(item.status) }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="empty">
+                  @if (totalEmployees() === 0) {
+                    Nenhum requisito deste tipo vinculado a colaboradores ativos.
+                  } @else {
+                    Nenhum vencimento encontrado com esses filtros.
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-foot">
+      <span>Mostrando {{ rangeStart() }}–{{ rangeEnd() }} de {{ totalElements() }} itens</span>
+      <div class="pager" aria-label="Paginação">
+        <button
+          type="button"
+          [disabled]="page() === 0"
+          (click)="goToPage(page() - 1)"
+          aria-label="Página anterior"
+        >
+          ‹
+        </button>
+        @for (item of pageItems(); track $index) {
+          <button
+            type="button"
+            [class.on]="item === page()"
+            [disabled]="item === null"
+            [attr.aria-label]="pageItemAriaLabel(item)"
+            (click)="selectPage(item)"
+          >
+            {{ pageItemLabel(item) }}
+          </button>
+        }
+        <button
+          type="button"
+          [disabled]="page() >= totalPages() - 1"
+          (click)="goToPage(page() + 1)"
+          aria-label="Próxima página"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+  </article>
+
+  <aside class="card adherence-card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">{{ currentTab().cardTitle }}</div>
+        <div class="card-sub">Percentual de colaboradores com registro válido</div>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="state-note">Carregando aderência...</div>
+    } @else if (error()) {
+      <div class="state-note">Não foi possível carregar a aderência.</div>
+    } @else if (adherence().length === 0) {
+      <div class="state-note">Nenhum requisito deste tipo vinculado a colaboradores ativos.</div>
+    } @else {
+      <div class="adherence-list">
+        @for (entry of adherence(); track entry.requirementId) {
+          <div class="adherence-row">
+            <div class="adherence-head">
+              <span>{{ entry.requirementName }}</span>
+              <b [class.low-text]="entry.percentage < 80">{{ entry.percentage }}%</b>
+            </div>
+            <div class="bar">
+              <div [class.low]="entry.percentage < 80" [style.width.%]="entry.percentage"></div>
+            </div>
+            <div class="adherence-meta">
+              {{ entry.validEmployees }} de {{ entry.totalEmployees }} em dia
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </aside>
+</section>
