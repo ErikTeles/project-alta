@@ -48,7 +48,7 @@
 
 .kpis {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -107,10 +107,6 @@
 
 .kpi.danger .kpi-foot {
   color: #9c1f12;
-}
-
-.kpi.neutral {
-  background: #eeeeec;
 }
 
 .kpi.warn {
@@ -533,7 +529,7 @@
 
 @media (max-width: 1300px) {
   .kpis {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .layout {

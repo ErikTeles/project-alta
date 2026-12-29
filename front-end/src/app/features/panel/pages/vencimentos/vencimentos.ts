@@ -28,7 +28,6 @@ interface ExpirationTab {
 
 const EMPTY_SUMMARY = {
   expired: 0,
-  noRecord: 0,
   due30: 0,
   due60: 0,
   ok: 0,
