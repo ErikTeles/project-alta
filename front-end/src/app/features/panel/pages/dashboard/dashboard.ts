@@ -136,7 +136,7 @@ export class Dashboard {
   protected sessionMeta(session: TrainingSessionSummary): string {
     const location = session.location || 'Local não definido';
     const count = session.participants.length;
-    return `${location} · ${count} ${count === 1 ? 'pessoa' : 'pessoas'}`;
+    return `${location} · ${session.workload} h · ${count} ${count === 1 ? 'pessoa' : 'pessoas'}`;
   }
 
   protected initials(name: string): string {

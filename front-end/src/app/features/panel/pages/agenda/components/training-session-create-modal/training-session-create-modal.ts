@@ -40,6 +40,7 @@ export class TrainingSessionCreateModal {
     date: ['', [Validators.required]],
     startTime: ['', [Validators.required]],
     endTime: ['', [Validators.required]],
+    workload: ['', [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
     location: [''],
     capacity: [''],
   });
@@ -80,6 +81,10 @@ export class TrainingSessionCreateModal {
 
   protected get endTime() {
     return this.form.controls.endTime;
+  }
+
+  protected get workload() {
+    return this.form.controls.workload;
   }
 
   protected capacityLimit(): number | null {
@@ -149,6 +154,7 @@ export class TrainingSessionCreateModal {
       date: value.date,
       startTime: this.normalizeTime(value.startTime),
       endTime: this.normalizeTime(value.endTime),
+      workload: Number(value.workload),
       ...(value.location.trim() ? { location: value.location.trim() } : {}),
       ...(value.capacity ? { capacity: Number(value.capacity) } : {}),
       instructorIds: Array.from(this.selectedInstructorIds()),
@@ -175,6 +181,7 @@ export class TrainingSessionCreateModal {
       date: '',
       startTime: '',
       endTime: '',
+      workload: '',
       location: '',
       capacity: '',
     });

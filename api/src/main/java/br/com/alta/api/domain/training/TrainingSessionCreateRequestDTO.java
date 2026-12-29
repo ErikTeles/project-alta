@@ -21,6 +21,10 @@ public record TrainingSessionCreateRequestDTO(
         @NotNull(message = "O horário de término é obrigatório.")
         LocalTime endTime,
 
+        @NotNull(message = "A carga horária é obrigatória.")
+        @Positive(message = "A carga horária deve ser maior que zero.")
+        Integer workload,
+
         String location,
 
         @Positive(message = "A capacidade deve ser maior que zero.")

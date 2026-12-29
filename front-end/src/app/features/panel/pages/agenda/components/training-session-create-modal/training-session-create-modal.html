@@ -64,6 +64,16 @@
         </label>
 
         <label class="field">
+          <span>Carga horária (horas) *</span>
+          <input type="number" min="1" step="1" formControlName="workload" placeholder="Ex.: 8" />
+          @if (workload.touched && workload.hasError('required')) {
+            <small class="field-error">A carga horária é obrigatória.</small>
+          } @else if (workload.touched && (workload.hasError('min') || workload.hasError('pattern'))) {
+            <small class="field-error">Informe um número inteiro maior que zero.</small>
+          }
+        </label>
+
+        <label class="field">
           <span>Capacidade</span>
           <input type="number" min="1" formControlName="capacity" placeholder="Ex.: 15" />
         </label>

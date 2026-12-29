@@ -37,6 +37,7 @@ public class TrainingSessionMapper {
                 session.getDate(),
                 session.getStartTime(),
                 session.getEndTime(),
+                session.getWorkload(),
                 session.getLocation(),
                 session.getCapacity(),
                 session.getStatus(),

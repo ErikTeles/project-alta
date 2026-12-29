@@ -1,7 +1,6 @@
 package br.com.alta.api.domain.training;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
@@ -14,10 +13,6 @@ public record TrainingRequestDTO(
 
         @Size(max = 2000, message = "A descrição deve ter no máximo 2000 caracteres.")
         String description,
-
-        @NotNull(message = "A carga horária é obrigatória.")
-        @Positive(message = "A carga horária deve ser maior que zero.")
-        Integer workload,
 
         @Positive(message = "O período de validade deve ser maior que zero.")
         Integer validityPeriod,

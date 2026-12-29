@@ -59,6 +59,10 @@
             <b>{{ formatTime(session.startTime) }} - {{ formatTime(session.endTime) }}</b>
           </div>
           <div class="detail-row">
+            <span>Carga horária</span>
+            <b>{{ session.workload }} h</b>
+          </div>
+          <div class="detail-row">
             <span>Local</span>
             <b>{{ session.location || '—' }}</b>
           </div>

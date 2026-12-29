@@ -7,7 +7,6 @@ public record TrainingResponseDTO(
         UUID id,
         String name,
         String description,
-        Integer workload,
         Integer validityPeriod,
         Boolean active,
         List<UUID> requirementIds

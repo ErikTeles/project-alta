@@ -85,6 +85,7 @@ public class TrainingSessionService {
                 dto.date(),
                 dto.startTime(),
                 dto.endTime(),
+                dto.workload(),
                 dto.location(),
                 dto.capacity(),
                 dto.status() != null ? dto.status() : TrainingStatus.SCHEDULED,

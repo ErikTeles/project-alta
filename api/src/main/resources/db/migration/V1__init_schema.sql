@@ -134,6 +134,7 @@
         date date,
         end_time time(0),
         start_time time(0),
+        workload integer not null,
         id uuid not null,
         training_id uuid not null,
         location varchar(255),
@@ -144,7 +145,6 @@
     create table trainings (
         active boolean not null,
         validity_period integer,
-        workload integer not null,
         id uuid not null,
         description varchar(2000),
         name varchar(255) not null,
@@ -164,9 +164,6 @@
         constraint uk_user_cpf unique (cpf),
         constraint uk_user_email unique (email)
     );
-
-    create index idx_occupational_record_requirement
-       on occupational_records (requirement_id);
 
     create index idx_schedule_entry_week_employee 
        on schedule_entries (week_start, employee_id);
@@ -221,9 +218,9 @@
        foreign key (employee_training_id) 
        references employee_trainings;
 
-    alter table if exists occupational_records
-       add constraint fk_occupational_record_requirement
-       foreign key (requirement_id)
+    alter table if exists occupational_records 
+       add constraint fk_occupational_record_requirement 
+       foreign key (requirement_id) 
        references requirements;
 
     alter table if exists occupational_records 

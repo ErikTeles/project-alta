@@ -2,6 +2,8 @@ package br.com.alta.api.domain.training;
 
 import br.com.alta.api.domain.instructor.Instructor;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -34,6 +36,11 @@ public class TrainingSession {
 
     @Column(name = "end_time")
     private LocalTime endTime;
+
+    @NotNull
+    @Positive
+    @Column(name = "workload", nullable = false)
+    private Integer workload;
 
     @Column(name = "location")
     private String location;

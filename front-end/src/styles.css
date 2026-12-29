@@ -136,36 +136,10 @@
   --screen-tv: 1920px;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
 html,
 body {
   font-family: var(--font-text);
   font-weight: var(--font-regular);
   background-color: var(--bg-light);
   color: var(--text-primary);
-}
-
-body {
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-.container {
-  width: min(100% - 2rem, var(--max-width-block));
-  margin-inline: auto;
 }

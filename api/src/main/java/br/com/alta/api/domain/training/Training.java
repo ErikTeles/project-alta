@@ -4,7 +4,6 @@ import br.com.alta.api.domain.requirement.Requirement;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,11 +32,6 @@ public class Training {
 
     @Column(name = "description", length = 2000)
     private String description;
-
-    @NotNull
-    @Positive
-    @Column(name = "workload", nullable = false)
-    private Integer workload;
 
     @Column(name = "validity_period")
     private Integer validityPeriod;

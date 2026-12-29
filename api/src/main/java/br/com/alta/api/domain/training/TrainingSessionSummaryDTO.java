@@ -11,6 +11,7 @@ public record TrainingSessionSummaryDTO(
         LocalDate date,
         LocalTime startTime,
         LocalTime endTime,
+        Integer workload,
         String location,
         Integer capacity,
         TrainingStatus status,

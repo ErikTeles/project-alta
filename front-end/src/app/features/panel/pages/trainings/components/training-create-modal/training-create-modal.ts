@@ -26,7 +26,6 @@ export class TrainingCreateModal {
 
   protected readonly form = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
-    workload: ['', [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
     validityPeriod: ['', [Validators.min(1), Validators.pattern(/^\d+$/)]],
     description: ['', [Validators.maxLength(2000)]],
     active: [true],
@@ -38,7 +37,6 @@ export class TrainingCreateModal {
         untracked(() => {
           this.form.reset({
             name: '',
-            workload: '',
             validityPeriod: '',
             description: '',
             active: true,
@@ -51,10 +49,6 @@ export class TrainingCreateModal {
 
   protected get name() {
     return this.form.controls.name;
-  }
-
-  protected get workload() {
-    return this.form.controls.workload;
   }
 
   protected get validityPeriod() {
@@ -89,7 +83,6 @@ export class TrainingCreateModal {
     const value = this.form.getRawValue();
     const payload: TrainingCreateRequest = {
       name: value.name.trim(),
-      workload: Number(value.workload),
       active: value.active,
       ...(value.validityPeriod ? { validityPeriod: Number(value.validityPeriod) } : {}),
       ...(value.description.trim() ? { description: value.description.trim() } : {}),
@@ -112,7 +105,6 @@ export class TrainingCreateModal {
   private close(): void {
     this.form.reset({
       name: '',
-      workload: '',
       validityPeriod: '',
       description: '',
       active: true,

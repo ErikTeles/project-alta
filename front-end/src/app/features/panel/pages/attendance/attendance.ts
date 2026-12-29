@@ -160,14 +160,16 @@ export class Attendance {
   protected sessionMeta(session: TrainingSessionSummary): string {
     const location = session.location || 'Local não definido';
     const instructors = session.instructors.map((instructor) => instructor.name).join(', ');
-    return instructors ? `${location} · ${instructors}` : location;
+    return instructors
+      ? `${location} · ${session.workload} h · ${instructors}`
+      : `${location} · ${session.workload} h`;
   }
 
   protected sessionOptionLabel(session: TrainingSessionSummary): string {
     const parts = session.date.split('-');
     const dateLabel = parts.length === 3 ? `${parts[2]}/${parts[1]}` : session.date;
     const location = session.location ? ` · ${session.location}` : '';
-    return `${session.training.name} · ${dateLabel} ${this.formatTime(session.startTime)}${location}`;
+    return `${session.training.name} · ${dateLabel} ${this.formatTime(session.startTime)} · ${session.workload} h${location}`;
   }
 
   protected statusLabel(status: TrainingStatus): string {

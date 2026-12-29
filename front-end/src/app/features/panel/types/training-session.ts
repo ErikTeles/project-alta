@@ -26,6 +26,7 @@ export interface TrainingSessionSummary {
   date: string;
   startTime: string;
   endTime: string;
+  workload: number;
   location: string | null;
   capacity: number | null;
   status: TrainingStatus;
@@ -39,6 +40,7 @@ export interface TrainingSessionCreateRequest {
   date: string;
   startTime: string;
   endTime: string;
+  workload: number;
   location?: string;
   capacity?: number;
   status?: TrainingStatus;
